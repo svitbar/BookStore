@@ -2,22 +2,32 @@ package com.epam.rd.autocode.spring.project.model;
 
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
+import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 
+@Entity
+@Table(name = "BOOKS")
 public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     private String genre;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "age_group")
     private AgeGroup ageGroup;
     private BigDecimal price;
+    @Column(name = "publication_year")
     private LocalDate publicationDate;
     private String author;
+    @Column(name = "number_of_pages")
     private Integer pages;
     private String characteristics;
     private String description;
+    @Enumerated(EnumType.STRING)
     private Language language;
 
     public Book() {

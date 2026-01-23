@@ -1,8 +1,13 @@
 package com.epam.rd.autocode.spring.project.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
 import java.time.LocalDate;
 import java.util.Objects;
 
+@Entity
+@Table(name = "EMPLOYEES")
 public class Employee extends User {
     private String phone;
     private LocalDate birthDate;
