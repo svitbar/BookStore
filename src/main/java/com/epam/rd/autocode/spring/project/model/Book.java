@@ -39,7 +39,6 @@ public class Book {
 
     @Column(name = "number_of_pages")
     private Integer pages;
-    private String characteristics;
 
     @Lob
     private String description;
@@ -47,8 +46,17 @@ public class Book {
     @Enumerated(EnumType.STRING)
     private Language language;
 
-    public Book(Long id, String name, String genre, AgeGroup ageGroup, BigDecimal price, LocalDate publicationDate, String author, Integer pages, String characteristics, String description, Language language) {
-        this.id = id;
+    public Book(
+            String name,
+            String genre,
+            AgeGroup ageGroup,
+            BigDecimal price,
+            LocalDate publicationDate,
+            String author,
+            Integer pages,
+            String description,
+            Language language
+    ) {
         this.name = name;
         this.genre = genre;
         this.ageGroup = ageGroup;
@@ -56,7 +64,6 @@ public class Book {
         this.publicationDate = publicationDate;
         this.author = author;
         this.pages = pages;
-        this.characteristics = characteristics;
         this.description = description;
         this.language = language;
     }
