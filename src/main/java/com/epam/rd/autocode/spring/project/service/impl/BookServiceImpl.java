@@ -1,8 +1,8 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
-import com.epam.rd.autocode.spring.project.dto.BookCreateDTO;
-import com.epam.rd.autocode.spring.project.dto.BookDTO;
-import com.epam.rd.autocode.spring.project.dto.BookShortInfoDTO;
+import com.epam.rd.autocode.spring.project.dto.book.BookCreateDTO;
+import com.epam.rd.autocode.spring.project.dto.book.BookDTO;
+import com.epam.rd.autocode.spring.project.dto.book.BookShortInfoDTO;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Book;
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
