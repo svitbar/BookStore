@@ -99,10 +99,12 @@ public class BookController {
     @PostMapping("/{id}/edit")
     public String updateBookById(
             @PathVariable Long id,
-            @Valid @ModelAttribute BookDTO book,
+            @Valid @ModelAttribute("book") BookDTO book,
             BindingResult result,
             Model model
     ) {
+        book.setId(id);
+
         if (result.hasErrors()) {
             model.addAttribute("languages", Language.values());
             model.addAttribute("ageGroups", AgeGroup.values());
@@ -125,7 +127,6 @@ public class BookController {
         bookService.deleteBookById(id);
         return "redirect:/books";
     }
-
 
     // SEARCHING
 

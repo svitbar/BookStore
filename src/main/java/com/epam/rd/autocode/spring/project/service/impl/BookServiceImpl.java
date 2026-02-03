@@ -53,8 +53,10 @@ public class BookServiceImpl implements BookService {
         Book bookEntity = bookRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Book with id=" + id + " not found"));
 
-        if (bookRepository.existsByName(book.getName())) {
-            throw new AlreadyExistException("Book with name " + book.getName() + " already exists.");
+        if (!bookEntity.getName().equals(book.getName())) {
+            bookRepository.findByName(book.getName()).ifPresent(existingBook -> {
+                throw new AlreadyExistException("Book with name " + book.getName() + " already exists");
+            });
         }
 
         bookEntity.setName(book.getName());
