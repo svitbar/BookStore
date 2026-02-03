@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.service.impl;
 import com.epam.rd.autocode.spring.project.dto.book.BookCreateDTO;
 import com.epam.rd.autocode.spring.project.dto.book.BookDTO;
 import com.epam.rd.autocode.spring.project.dto.book.BookShortInfoDTO;
+import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Book;
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
@@ -52,6 +53,10 @@ public class BookServiceImpl implements BookService {
         Book bookEntity = bookRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Book with id=" + id + " not found"));
 
+        if (bookRepository.existsByName(book.getName())) {
+            throw new AlreadyExistException("Book with name " + book.getName() + " already exists.");
+        }
+
         bookEntity.setName(book.getName());
         bookEntity.setGenre(book.getGenre());
         bookEntity.setAuthor(book.getAuthor());
@@ -78,6 +83,10 @@ public class BookServiceImpl implements BookService {
     @Override
     @Transactional
     public BookDTO addBook(BookCreateDTO book) {
+        if (bookRepository.existsByName(book.getName())) {
+            throw new AlreadyExistException("Book with name " + book.getName() + " already exists.");
+        }
+
         Book entity = modelMapper.map(book, Book.class);
         Book savedBook = bookRepository.save(entity);
         return modelMapper.map(savedBook, BookDTO.class);

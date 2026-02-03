@@ -19,19 +19,19 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BookCreateDTO{
-    @NotBlank(message = "Name cannot be empty")
+    @NotBlank(message = "Name cannot be empty.")
     private String name;
     private String genre;
     private AgeGroup ageGroup;
-    @NotNull(message = "Price is required")
-    @DecimalMin(value = "0.01", message = "Price must be positive")
+    @NotNull(message = "Price is required.")
+    @DecimalMin(value = "0.01", message = "Price must be positive.")
     private BigDecimal price;
     private LocalDate publicationDate;
-    @NotBlank(message = "Author cannot be blank")
+    @NotBlank(message = "Author cannot be blank.")
     private String author;
-    @Min(value = 1, message = "Pages must be at least 1")
+    @Min(value = 1, message = "Pages must be at least 1.")
     private Integer pages;
     private String description;
-    @NotNull(message = "Language is required")
+    @NotNull(message = "Language is required.")
     private Language language;
 }

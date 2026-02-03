@@ -14,4 +14,6 @@ public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificat
     Optional<Book> findByName(String name);
 
     List<Book> findByAuthor(String author);
+
+    boolean existsByName(String name);
 }

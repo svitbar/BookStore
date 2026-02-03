@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.controller;
 import com.epam.rd.autocode.spring.project.dto.book.BookCreateDTO;
 import com.epam.rd.autocode.spring.project.dto.book.BookDTO;
 import com.epam.rd.autocode.spring.project.dto.book.BookShortInfoDTO;
+import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
@@ -65,7 +66,7 @@ public class BookController {
 
     @PostMapping("/new")
     public String addBook(
-            @Valid @ModelAttribute BookCreateDTO book,
+            @Valid @ModelAttribute("book") BookCreateDTO book,
             BindingResult result,
             Model model
     ) {
@@ -75,8 +76,15 @@ public class BookController {
             return "book-create-form";
         }
 
-        Long bookId = bookService.addBook(book).getId();
-        return "redirect:/books/" + bookId;
+        try {
+            Long bookId = bookService.addBook(book).getId();
+            return "redirect:/books/" + bookId;
+        } catch (AlreadyExistException ex) {
+            result.rejectValue("name","already.exists", ex.getMessage());
+            model.addAttribute("languages", Language.values());
+            model.addAttribute("ageGroups", AgeGroup.values());
+            return "book-create-form";
+        }
     }
 
     @GetMapping("/{id}/edit")
@@ -101,8 +109,15 @@ public class BookController {
             return "book-edit-form";
         }
 
-        bookService.updateBookById(id, book);
-        return "redirect:/books/" + id;
+        try {
+            bookService.updateBookById(id, book);
+            return "redirect:/books/" + id;
+        } catch (AlreadyExistException ex) {
+            result.rejectValue("name","already.exists", ex.getMessage());
+            model.addAttribute("languages", Language.values());
+            model.addAttribute("ageGroups", AgeGroup.values());
+            return "book-edit-form";
+        }
     }
 
     @PostMapping("/{id}/delete")
