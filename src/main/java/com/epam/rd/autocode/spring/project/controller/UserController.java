@@ -1,0 +1,219 @@
+package com.epam.rd.autocode.spring.project.controller;
+
+import com.epam.rd.autocode.spring.project.dto.user.EmployeeDTO;
+import com.epam.rd.autocode.spring.project.dto.user.UserDTO;
+import com.epam.rd.autocode.spring.project.dto.user.UserRegisterDTO;
+import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
+import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
+import com.epam.rd.autocode.spring.project.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import java.security.Principal;
+
+@Controller
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    // SIGN UP - ONLY CLIENTS
+
+    @GetMapping("/signup")
+    public String showSignUp(Model model) {
+        model.addAttribute("user", new UserRegisterDTO());
+        return "sign-up";
+    }
+
+    @PostMapping("/signup")
+    public String signUpUser(
+            @Valid @ModelAttribute("user") UserRegisterDTO user,
+            BindingResult result,
+            Model model
+    ) {
+        if (result.hasErrors()) {
+            return "sign-up";
+        }
+
+        try {
+            UserDTO userDTO = userService.addUser(user);
+            model.addAttribute("user", userDTO);
+
+            model.addAttribute("activeTab", "profile");
+            model.addAttribute("user", userDTO);
+
+            return "redirect:/auth/login";
+        } catch (AlreadyExistException ex) {
+            result.rejectValue("email","already.exists", ex.getMessage());
+
+            return "sign-up";
+        }
+    }
+
+    // PROFILE
+
+//    @GetMapping("/account")
+//    public String showProfile(Model model, Principal principal) {
+//        String email = principal.getName();
+//        UserDTO user = userService.getUserByEmail(email);
+//
+//        model.addAttribute("user", user);
+//        model.addAttribute("activeTab", "profile");
+//
+//        return "profile";
+//    }
+
+    @GetMapping("/account")
+    public String showProfile(
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            Model model
+    ) {
+        UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+
+        model.addAttribute("user", user);
+        model.addAttribute("activeTab", "profile");
+
+        return "profile";
+    }
+
+    // EDIT USER FIELDS - ALL
+
+//    @GetMapping("/users/{id}/edit")
+//    public String showEditUserForm(@PathVariable Long id, Model model) {
+//        // model.addAttribute("user", userService(id));
+//        return "user-edit-form";
+//    }
+//
+//    @PostMapping("/users/{id}/edit")
+//    public String updateUserById(
+//            @PathVariable Long id,
+//            @Valid @ModelAttribute("user") BookDTO book,
+//            BindingResult result,
+//            Model model
+//    ) {
+//        if (result.hasErrors()) {
+//            return "book-edit-form";
+//        }
+//
+//        return "user-edit-form";
+//    }
+
+    // DELETE USER - ALL
+
+//    @PostMapping("/users/{id}/delete")
+//    public String deleteUserById(@PathVariable Long id) {
+//        // userService.deleteBookById(id);
+//        return "redirect:/books";
+//    }
+
+    // ADD NEW USER, DELETE USER, GET ALL USERS - ONLY ADMIN
+
+    @GetMapping("/admin/users/new")
+    public String showAddNewUserForm(Model model) {
+        model.addAttribute("user", new EmployeeDTO());
+
+        return "add-new-employee-form";
+    }
+
+    @PostMapping("/new")
+    public String addNewEmployee(
+            @Valid @ModelAttribute("user") EmployeeDTO employee,
+            BindingResult result,
+            Model model
+    ) {
+//        if (result.hasErrors()) {
+//            return "add-new-employee-form";
+//        }
+//
+//        try {
+//            Long id = userService.addNewEmployee(employee).getId();
+//            return "redirect:/admin/users/" + id;
+//        } catch (AlreadyExistException ex) {
+//            result.rejectValue("email","already.exists", ex.getMessage());
+//            return "add-new-employee-form";
+//        }
+        return "books";
+    }
+
+    @GetMapping
+    public String getAllUsers(
+            Model model,
+            @PageableDefault(size = 5, sort = "email") Pageable pageable
+    ) {
+//        Page<BookShortInfoDTO> userPage = userService.getAllUsers(pageable);
+//
+//        String currentSort = pageable.getSort().stream()
+//                .map(order -> order.getProperty() + "," + order.getDirection().name().toLowerCase())
+//                .findFirst()
+//                .orElse("email,asc");
+//        model.addAttribute("currentSortField", currentSort);
+//
+//        model.addAttribute("users", userPage.getContent());
+//        model.addAttribute("currentPage", userPage.getNumber());
+//        model.addAttribute("totalPages", userPage.getTotalPages());
+
+        return "users";
+    }
+
+//    @PostMapping("/admin/users/{id}/delete")
+//    public String deleteUserById(@PathVariable Long id) {
+//        // userService.deleteUserById(id);
+//        return "redirect:/admin/users";
+//    }
+
+    // BLOCK, UNBLOCK CLIENTS - ONLY EMPLOYEE/ADMIN
+
+    @GetMapping("/employee/clients")
+    public String getAllClients(
+            Model model,
+            @PageableDefault(size = 5, sort = "email") Pageable pageable
+    ) {
+//        Page<BookShortInfoDTO> userPage = userService.getAllClients(pageable);
+//
+//        String currentSort = pageable.getSort().stream()
+//                .map(order -> order.getProperty() + "," + order.getDirection().name().toLowerCase())
+//                .findFirst()
+//                .orElse("email,asc");
+//        model.addAttribute("currentSortField", currentSort);
+//
+//        model.addAttribute("users", userPage.getContent());
+//        model.addAttribute("currentPage", userPage.getNumber());
+//        model.addAttribute("totalPages", userPage.getTotalPages());
+
+        return "users";
+    }
+
+//    @PostMapping("/employee/clients/{id}/edit")
+//    public String updateBookById(
+//            @PathVariable Long id,
+//            @Valid @ModelAttribute("user") ClientDTO client,
+//            BindingResult result,
+//            Model model
+//    ) {
+//        client.setId(id);
+//
+//        if (result.hasErrors()) {
+//            return "clients";
+//        }
+//
+//        try {
+//            userService.updateClientById(id, client);
+//            return "redirect:/employee/clients";
+//        } catch (AlreadyExistException ex) {
+//            result.rejectValue("email","already.exists", ex.getMessage());
+//            return "clients";
+//        }
+//    }
+}
