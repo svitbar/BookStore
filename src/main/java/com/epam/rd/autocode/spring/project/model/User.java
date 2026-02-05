@@ -22,17 +22,33 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
-    private String name;
+    @Column(unique = true, nullable = false)
+    private String username;
+
+//    @Column(nullable = false)
+//    private String firstname;
+//
+//    @Column(nullable = false)
+//    private String lastname;
 
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    public User(Long id, String email, String password, String name, Role role) {
-        this.id = id;
+    //private boolean enabled = true;
+
+    public User(
+            String email,
+            String password,
+            String username,
+//            String firstname,
+//            String lastname,
+            Role role
+    ) {
         this.email = email;
         this.password = password;
-        this.name = name;
+        this.username = username;
+//        this.firstname = firstname;
+//        this.lastname = lastname;
         this.role = role;
     }
 }
