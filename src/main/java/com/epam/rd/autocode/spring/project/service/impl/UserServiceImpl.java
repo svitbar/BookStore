@@ -1,0 +1,60 @@
+package com.epam.rd.autocode.spring.project.service.impl;
+
+import com.epam.rd.autocode.spring.project.dto.user.UserDTO;
+import com.epam.rd.autocode.spring.project.dto.user.UserRegisterDTO;
+import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
+import com.epam.rd.autocode.spring.project.exception.NotFoundException;
+import com.epam.rd.autocode.spring.project.model.User;
+import com.epam.rd.autocode.spring.project.model.enums.Role;
+import com.epam.rd.autocode.spring.project.repo.UserRepository;
+import com.epam.rd.autocode.spring.project.service.UserService;
+import org.modelmapper.ModelMapper;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class UserServiceImpl implements UserService {
+
+    private final UserRepository userRepository;
+    private final ModelMapper modelMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.modelMapper = modelMapper;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    public UserDTO addUser(UserRegisterDTO user) {
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new AlreadyExistException("User with email " + user.getEmail() + " already exists.");
+        }
+
+        if (userRepository.existsByUsername(user.getUsername())) {
+            throw new AlreadyExistException("User with username " + user.getId() + " already exists.");
+        }
+
+        User entity = modelMapper.map(user, User.class);
+        String encodedPassword = passwordEncoder.encode(user.getPassword());
+
+        entity.setRole(Role.ROLE_CLIENT);
+        entity.setPassword(encodedPassword);
+
+        User savedUser = userRepository.save(entity);
+        return modelMapper.map(savedUser, UserDTO.class);
+    }
+
+    @Override
+    public UserDTO getUserByEmail(String email) {
+        if (!userRepository.existsByEmail(email)) {
+            throw new NotFoundException("User with email " + email + " doesn't exist.");
+        }
+
+        return modelMapper.map(userRepository.findByEmail(email), UserDTO.class);
+    }
+
+
+}
