@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+
+        <a class="navbar-brand" th:href="@{/books}">
+            BookStore
+        </a>
+
+        <div class="d-flex align-items-center ms-auto gap-3">
+            <form method="get">
+                <select class="form-select form-select-sm"
+                        name="lang"
+                        onchange="this.form.submit()">
+                    <option value="en">EN</option>
+                    <option value="ua">UA</option>
+                </select>
+            </form>
+
+            <a sec:authorize="isAuthenticated()"
+               th:href="@{/cart}"
+               class="btn btn-outline-light btn-sm">
+                Cart
+            </a>
+
+            <a sec:authorize="isAnonymous()"
+               th:href="@{/auth/login}"
+               class="btn btn-outline-light btn-sm">
+                Login
+            </a>
+
+            <a sec:authorize="isAuthenticated()"
+               th:href="@{/account}"
+               class="btn btn-outline-light btn-sm">
+                Profile
+            </a>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
