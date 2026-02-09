@@ -33,9 +33,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/h2-console/**")
-                )
+                .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
                 .sessionManagement(session -> {
@@ -43,7 +41,10 @@ public class SecurityConfig {
                 })
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(
-                            "/auth/**",
+                            "/auth/login",
+                            "/auth/refresh",
+                            "/css/**",
+                            "/js/**",
                             "/signup",
                             "/books",
                             "/books/**",

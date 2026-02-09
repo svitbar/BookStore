@@ -15,7 +15,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class JwtService {
@@ -23,6 +22,8 @@ public class JwtService {
     private String jwtSecret;
     @Value("${jwt.expiration}")
     private int jwtExpirationMs;
+    @Value("${jwt.refreshExpirationMs}")
+    private int refreshExpirationMs;
     private SecretKey key;
 
     @PostConstruct
@@ -60,18 +61,30 @@ public class JwtService {
         return extractExpiration(token).before(new Date());
     }
 
-    public String generateToken(UserDetails userDetails) {
+    public String generateAccessToken(UserDetails user) {
         Map<String, Object> claims = new HashMap<>();
 
-        // Store roles in token
-        List<String> roles = userDetails.getAuthorities()
+        List<String> roles = user.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toList());
+                .toList();
 
         claims.put("roles", roles);
+        claims.put("type", "ACCESS");
 
-        return createToken(claims, userDetails.getUsername());
+        return createToken(
+                claims,
+                user.getUsername(),
+                jwtExpirationMs
+        );
+    }
+
+    public String generateRefreshToken(UserDetails user) {
+        return createToken(
+                Map.of("type", "REFRESH"),
+                user.getUsername(),
+                refreshExpirationMs
+        );
     }
 
 //    public String generateToken(UserDetails userDetails) {
@@ -85,13 +98,13 @@ public class JwtService {
 //        return createToken(claims, userDetails.getUsername());
 //    }
 
-    private String createToken(Map<String, Object> claims, String email) {
+    private String createToken(Map<String, Object> claims, String email, Integer expMs) {
         return Jwts
                 .builder()
                 .setClaims(claims)
                 .setSubject(email)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
+                .setExpiration(new Date((new Date()).getTime() + expMs))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -99,5 +112,37 @@ public class JwtService {
     public Boolean validateToken(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    }
+
+    public boolean isValidRefreshToken(String refreshToken) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build()
+                    .parseClaimsJws(refreshToken)
+                    .getBody();
+
+            String tokenType = claims.get("type", String.class);
+            return "REFRESH".equals(tokenType);
+        } catch (JwtException e) {
+            return false;
+        }
+    }
+
+    public String generateAccessTokenFromRefreshToken(String refreshToken) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(refreshToken)
+                .getBody();
+
+        String username = claims.getSubject();
+
+        return Jwts.builder()
+                .setSubject(username)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 15 * 60 * 1000))
+                .signWith(SignatureAlgorithm.HS512, key)
+                .compact();
     }
 }
