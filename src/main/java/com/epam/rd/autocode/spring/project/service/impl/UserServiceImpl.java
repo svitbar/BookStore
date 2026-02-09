@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
+import com.epam.rd.autocode.spring.project.dto.user.UpdatePasswordDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UserDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UserRegisterDTO;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
@@ -77,5 +78,16 @@ public class UserServiceImpl implements UserService {
         User updatedUser = userRepository.save(user);
 
         return modelMapper.map(updatedUser, UserDTO.class);
+    }
+
+    @Override
+    @Transactional
+    public void updatePassword(Long id, UpdatePasswordDTO updatePasswordDTO) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("User with id " + id + "doesn't exist"));
+
+        String encodedPassword = passwordEncoder.encode(updatePasswordDTO.getNewPassword());
+        user.setPassword(encodedPassword);
+        userRepository.save(user);
     }
 }

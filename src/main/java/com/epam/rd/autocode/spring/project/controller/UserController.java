@@ -71,6 +71,7 @@ public class UserController {
 
         model.addAttribute("user", user);
         model.addAttribute("activeTab", "profile");
+        model.addAttribute("updatePasswordDTO", new UpdatePasswordDTO());
 
         return "account";
     }
@@ -123,7 +124,6 @@ public class UserController {
     }
 
     @PostMapping("/account/update")
-    @PreAuthorize("hasRole('CLIENT')")
     public String updateUsername(
             @AuthenticationPrincipal UserInfoDetails userDetails,
             @Valid @ModelAttribute UsernameUpdateDTO usernameUpdateDTO,
@@ -134,7 +134,7 @@ public class UserController {
         UserDTO user = userService.getUserByEmail(userDetails.getUsername());
 
         if (result.hasErrors()) {
-                       model.addAttribute("user", user);
+            model.addAttribute("user", user);
             model.addAttribute("activeTab", "profile");
             model.addAttribute("errorMessage", result.getFieldError());
 
@@ -148,6 +148,34 @@ public class UserController {
             return "redirect:/account";
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to update username. Please try again.");
+            return "redirect:/account";
+        }
+    }
+
+    @PostMapping("/account/password")
+    public String updatePassword(
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            @Valid @ModelAttribute("updatePasswordDTO") UpdatePasswordDTO updatePasswordDTO,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+
+        if (result.hasErrors()) {
+            model.addAttribute("user", user);
+            model.addAttribute("activeTab", "profile");
+
+            return "account";
+        }
+
+        try {
+            userService.updatePassword(user.getId(), updatePasswordDTO);
+
+            redirectAttributes.addFlashAttribute("successMessage", "Password was successfully updated.");
+            return "redirect:/account";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to update password. Please try again.");
             return "redirect:/account";
         }
     }
