@@ -1,6 +1,5 @@
 package com.epam.rd.autocode.spring.project.dto.user;
 
-import com.epam.rd.autocode.spring.project.model.User;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,7 +12,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClientDTO {
-    private User user;
+    private UserDTO user;
     private BigDecimal balance;
     private boolean blocked;
 }

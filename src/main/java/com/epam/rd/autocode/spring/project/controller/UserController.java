@@ -1,9 +1,6 @@
 package com.epam.rd.autocode.spring.project.controller;
 
-import com.epam.rd.autocode.spring.project.dto.user.ClientDTO;
-import com.epam.rd.autocode.spring.project.dto.user.EmployeeDTO;
-import com.epam.rd.autocode.spring.project.dto.user.UserDTO;
-import com.epam.rd.autocode.spring.project.dto.user.UserRegisterDTO;
+import com.epam.rd.autocode.spring.project.dto.user.*;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
@@ -19,6 +16,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class UserController {
@@ -96,14 +94,32 @@ public class UserController {
     @PreAuthorize("hasRole('CLIENT')")
     public String addToBalance(
             @AuthenticationPrincipal UserInfoDetails userDetails,
-            Model model
+            @Valid @ModelAttribute BalanceDTO balanceDTO,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
+        if (result.hasErrors()) {
+            ClientDTO clientDTO = clientProfileService.getClientByEmail(userDetails.getUsername());
 
-//        model.addAttribute("user", );
-//        model.addAttribute("balance", );
-//        model.addAttribute("activeTab", "balance");
+            model.addAttribute("user", clientDTO.getUser());
+            model.addAttribute("balance", clientDTO.getBalance());
+            model.addAttribute("activeTab", "balance");
+            model.addAttribute("errorMessage", result.getFieldError().getDefaultMessage());
 
-        return "account";
+            return "account";
+        }
+
+        try {
+            UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+            clientProfileService.addBalance(user.getId(), balanceDTO.getAmount());
+
+            redirectAttributes.addFlashAttribute("successMessage", "Successfully added " + balanceDTO.getAmount() + " to your balance!");
+            return "redirect:/account/balance";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to add balance. Please try again.");
+            return "redirect:/account/balance";
+        }
     }
 
     @GetMapping("/account/orders")

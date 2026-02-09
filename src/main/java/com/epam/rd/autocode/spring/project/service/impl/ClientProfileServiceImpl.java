@@ -12,6 +12,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 @Service
 @Transactional(readOnly = true)
 public class ClientProfileServiceImpl implements ClientProfileService {
@@ -48,5 +50,19 @@ public class ClientProfileServiceImpl implements ClientProfileService {
                 .orElseThrow(() -> new NotFoundException("Client profile with id " + user.getId() + " not found"));
 
         return modelMapper.map(client, ClientDTO.class);
+    }
+
+    @Override
+    @Transactional
+    public ClientDTO addBalance(Long userId, BigDecimal amount) {
+        ClientProfile client = clientProfileRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Client profile not found for user id: " + userId));
+
+        BigDecimal newBalance = client.getBalance().add(amount);
+        client.setBalance(newBalance);
+
+        ClientProfile updatedClient = clientProfileRepository.save(client);
+
+        return modelMapper.map(updatedClient, ClientDTO.class);
     }
 }
