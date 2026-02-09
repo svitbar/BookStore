@@ -5,4 +5,6 @@ import com.epam.rd.autocode.spring.project.model.User;
 
 public interface ClientProfileService {
     ClientDTO createProfile(User user);
+
+    ClientDTO getClientByEmail(String email);
 }

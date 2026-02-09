@@ -1,32 +1,34 @@
 package com.epam.rd.autocode.spring.project.controller;
 
+import com.epam.rd.autocode.spring.project.dto.user.ClientDTO;
 import com.epam.rd.autocode.spring.project.dto.user.EmployeeDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UserDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UserRegisterDTO;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
+import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-
-import java.security.Principal;
 
 @Controller
 public class UserController {
 
     private final UserService userService;
+    private final ClientProfileService clientProfileService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, ClientProfileService clientProfileService) {
         this.userService = userService;
+        this.clientProfileService = clientProfileService;
     }
 
     // SIGN UP - ONLY CLIENTS
@@ -56,24 +58,11 @@ public class UserController {
 
             return "redirect:/auth/login";
         } catch (AlreadyExistException ex) {
-            result.rejectValue("email","already.exists", ex.getMessage());
+            result.rejectValue("email","error.user", ex.getMessage());
 
             return "sign-up";
         }
     }
-
-    // PROFILE
-
-//    @GetMapping("/account")
-//    public String showProfile(Model model, Principal principal) {
-//        String email = principal.getName();
-//        UserDTO user = userService.getUserByEmail(email);
-//
-//        model.addAttribute("user", user);
-//        model.addAttribute("activeTab", "profile");
-//
-//        return "profile";
-//    }
 
     @GetMapping("/account")
     public String showProfile(
@@ -85,7 +74,49 @@ public class UserController {
         model.addAttribute("user", user);
         model.addAttribute("activeTab", "profile");
 
-        return "profile";
+        return "account";
+    }
+
+    @GetMapping("/account/balance")
+    @PreAuthorize("hasRole('CLIENT')")
+    public String showBalance(
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            Model model
+    ) {
+        ClientDTO clientDTO = clientProfileService.getClientByEmail(userDetails.getUsername());
+
+        model.addAttribute("user", clientDTO.getUser());
+        model.addAttribute("balance", clientDTO.getBalance());
+        model.addAttribute("activeTab", "balance");
+
+        return "account";
+    }
+
+    @PostMapping("/account/balance/add")
+    @PreAuthorize("hasRole('CLIENT')")
+    public String addToBalance(
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            Model model
+    ) {
+
+//        model.addAttribute("user", );
+//        model.addAttribute("balance", );
+//        model.addAttribute("activeTab", "balance");
+
+        return "account";
+    }
+
+    @GetMapping("/account/orders")
+    public String showOrders(
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            Model model
+    ) {
+        UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+
+        model.addAttribute("user", user);
+        model.addAttribute("activeTab", "orders");
+
+        return "account";
     }
 
     // EDIT USER FIELDS - ALL
