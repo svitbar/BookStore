@@ -7,4 +7,6 @@ public interface UserService {
     UserDTO addUser(UserRegisterDTO user);
 
     UserDTO getUserByEmail(String email);
+
+    UserDTO updateUsername(Long id, String username);
 }

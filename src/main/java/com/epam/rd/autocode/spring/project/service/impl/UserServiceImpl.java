@@ -62,4 +62,20 @@ public class UserServiceImpl implements UserService {
 
         return modelMapper.map(userRepository.findByEmail(email), UserDTO.class);
     }
+
+    @Override
+    @Transactional
+    public UserDTO updateUsername(Long id, String username) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("User with id " + id + "doesn't exist"));
+
+        if (!user.getUsername().equals(username) && userRepository.existsByUsername(username)) {
+            throw new AlreadyExistException("User with username " + username + " already exists.");
+        }
+
+        user.setUsername(username);
+        User updatedUser = userRepository.save(user);
+
+        return modelMapper.map(updatedUser, UserDTO.class);
+    }
 }

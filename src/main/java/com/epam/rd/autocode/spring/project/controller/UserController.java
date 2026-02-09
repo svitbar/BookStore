@@ -105,7 +105,7 @@ public class UserController {
             model.addAttribute("user", clientDTO.getUser());
             model.addAttribute("balance", clientDTO.getBalance());
             model.addAttribute("activeTab", "balance");
-            model.addAttribute("errorMessage", result.getFieldError().getDefaultMessage());
+            model.addAttribute("errorMessage", result.getFieldError());
 
             return "account";
         }
@@ -119,6 +119,36 @@ public class UserController {
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to add balance. Please try again.");
             return "redirect:/account/balance";
+        }
+    }
+
+    @PostMapping("/account/update")
+    @PreAuthorize("hasRole('CLIENT')")
+    public String updateUsername(
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            @Valid @ModelAttribute UsernameUpdateDTO usernameUpdateDTO,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+
+        if (result.hasErrors()) {
+                       model.addAttribute("user", user);
+            model.addAttribute("activeTab", "profile");
+            model.addAttribute("errorMessage", result.getFieldError());
+
+            return "account";
+        }
+
+        try {
+            userService.updateUsername(user.getId(), usernameUpdateDTO.getUsername());
+
+            redirectAttributes.addFlashAttribute("successMessage", "Username was successfully updated.");
+            return "redirect:/account";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to update username. Please try again.");
+            return "redirect:/account";
         }
     }
 
