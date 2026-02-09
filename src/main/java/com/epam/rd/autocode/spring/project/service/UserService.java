@@ -12,4 +12,6 @@ public interface UserService {
     UserDTO updateUsername(Long id, String username);
 
     void updatePassword(Long id, UpdatePasswordDTO updatePasswordDTO);
+
+    void deleteUser(Long id);
 }

@@ -11,4 +11,6 @@ public interface ClientProfileService {
     ClientDTO getClientByEmail(String email);
 
     ClientDTO addBalance(Long userId, BigDecimal amount);
+
+    void deleteProfile(Long id);
 }

@@ -10,6 +10,7 @@ import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import com.epam.rd.autocode.spring.project.service.UserService;
+import com.epam.rd.autocode.spring.project.utils.CookieUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -89,5 +90,18 @@ public class UserServiceImpl implements UserService {
         String encodedPassword = passwordEncoder.encode(updatePasswordDTO.getNewPassword());
         user.setPassword(encodedPassword);
         userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void deleteUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("User with id " + id + "doesn't exist"));
+
+        if (user.getRole() == Role.ROLE_CLIENT) {
+            clientProfileService.deleteProfile(id);
+        }
+
+        userRepository.delete(user);
     }
 }

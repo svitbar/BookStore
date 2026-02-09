@@ -56,7 +56,7 @@ public class ClientProfileServiceImpl implements ClientProfileService {
     @Transactional
     public ClientDTO addBalance(Long userId, BigDecimal amount) {
         ClientProfile client = clientProfileRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("Client profile not found for user id: " + userId));
+                .orElseThrow(() -> new NotFoundException("Client profile with id " + userId + " not found"));
 
         BigDecimal newBalance = client.getBalance().add(amount);
         client.setBalance(newBalance);
@@ -64,5 +64,14 @@ public class ClientProfileServiceImpl implements ClientProfileService {
         ClientProfile updatedClient = clientProfileRepository.save(client);
 
         return modelMapper.map(updatedClient, ClientDTO.class);
+    }
+
+    @Override
+    @Transactional
+    public void deleteProfile(Long id) {
+        ClientProfile client = clientProfileRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Client profile with id " + id + " not found"));
+
+        clientProfileRepository.delete(client);
     }
 }

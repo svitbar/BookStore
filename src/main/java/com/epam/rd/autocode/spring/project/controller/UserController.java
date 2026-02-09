@@ -5,11 +5,14 @@ import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import com.epam.rd.autocode.spring.project.service.UserService;
+import com.epam.rd.autocode.spring.project.utils.CookieUtils;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -193,35 +196,24 @@ public class UserController {
         return "account";
     }
 
-    // EDIT USER FIELDS - ALL
-
-//    @GetMapping("/users/{id}/edit")
-//    public String showEditUserForm(@PathVariable Long id, Model model) {
-//        // model.addAttribute("user", userService(id));
-//        return "user-edit-form";
-//    }
-//
-//    @PostMapping("/users/{id}/edit")
-//    public String updateUserById(
-//            @PathVariable Long id,
-//            @Valid @ModelAttribute("user") BookDTO book,
-//            BindingResult result,
-//            Model model
-//    ) {
-//        if (result.hasErrors()) {
-//            return "book-edit-form";
-//        }
-//
-//        return "user-edit-form";
-//    }
-
     // DELETE USER - ALL
 
-//    @PostMapping("/users/{id}/delete")
-//    public String deleteUserById(@PathVariable Long id) {
-//        // userService.deleteBookById(id);
-//        return "redirect:/books";
-//    }
+    @PostMapping("/account/delete")
+    public String deleteUserById(
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            HttpServletResponse response,
+            RedirectAttributes redirectAttributes
+    ) {
+        UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+        userService.deleteUser(user.getId());
+
+        CookieUtils.deleteCookie("ACCESS_TOKEN", response);
+        CookieUtils.deleteCookie("REFRESH_TOKEN", response);
+
+        SecurityContextHolder.clearContext();
+
+        return "redirect:/auth/login";
+    }
 
     // ADD NEW USER, DELETE USER, GET ALL USERS - ONLY ADMIN
 
