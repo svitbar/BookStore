@@ -1,9 +1,10 @@
 package com.epam.rd.autocode.spring.project.security;
 
+import com.epam.rd.autocode.spring.project.repo.ClientProfileRepository;
 import com.epam.rd.autocode.spring.project.service.impl.UserDetailsServiceImpl;
+import com.epam.rd.autocode.spring.project.utils.CookieUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,7 +21,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserDetailsServiceImpl userDetailsService;
     private final JwtService jwtService;
 
-    public JwtAuthenticationFilter(UserDetailsServiceImpl userDetailsService, JwtService jwtService) {
+    public JwtAuthenticationFilter(UserDetailsServiceImpl userDetailsService, JwtService jwtService, ClientProfileRepository clientProfileRepository) {
         this.userDetailsService = userDetailsService;
         this.jwtService = jwtService;
     }
@@ -29,61 +30,46 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        String accessToken = extractCookie(request, "ACCESS_TOKEN");
-        String refreshToken = extractCookie(request, "REFRESH_TOKEN");
+        String accessToken = CookieUtils.extractCookie(request, "ACCESS_TOKEN");
+        String refreshToken = CookieUtils.extractCookie(request, "REFRESH_TOKEN");
         String username = null;
 
         if (accessToken != null) {
-            try {
-                username = jwtService.extractUsername(accessToken);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            username = jwtService.extractUsername(accessToken);
         }
 
         if (username == null && refreshToken != null) {
-            try {
-                if (jwtService.isValidRefreshToken(refreshToken)) {
-                    username = jwtService.extractUsername(refreshToken);
+            if (jwtService.isValidRefreshToken(refreshToken)) {
+                username = jwtService.extractUsername(refreshToken);
 
-                    String newAccessToken = jwtService.generateAccessTokenFromRefreshToken(refreshToken);
+                String newAccessToken = jwtService.generateAccessTokenFromRefreshToken(refreshToken);
 
-                    Cookie newAccessTokenCookie = new Cookie("ACCESS_TOKEN", newAccessToken);
-                    newAccessTokenCookie.setHttpOnly(true);
-                    newAccessTokenCookie.setPath("/");
-                    newAccessTokenCookie.setMaxAge(60);
-                    response.addCookie(newAccessTokenCookie);
-
-                    accessToken = newAccessToken;
-                }
-            } catch (Exception e) {
-                throw new RuntimeException(e);
+                CookieUtils.addCookie("ACCESS_TOKEN", newAccessToken, 60);
+                accessToken = newAccessToken;
             }
         }
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
+            if (!userDetails.isAccountNonLocked()) {
+                CookieUtils.deleteCookie("ACCESS_TOKEN", response);
+                CookieUtils.deleteCookie("REFRESH_TOKEN", response);
+
+                response.sendRedirect("/auth/login");
+                return;
+            }
+
             if (jwtService.validateToken(accessToken, userDetails)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userDetails, null, userDetails.getAuthorities());
+                        userDetails, null, userDetails.getAuthorities()
+                );
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
 
         filterChain.doFilter(request, response);
-    }
-
-    private String extractCookie(HttpServletRequest request, String name) {
-        if (request.getCookies() == null) return null;
-
-        for (Cookie cookie : request.getCookies()) {
-            if (name.equals(cookie.getName())) {
-                return cookie.getValue();
-            }
-        }
-        return null;
     }
 }
 

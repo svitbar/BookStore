@@ -7,6 +7,7 @@ import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
+import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,14 +21,17 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
+    private final ClientProfileService clientProfileService;
 
-    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper, PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper, PasswordEncoder passwordEncoder, ClientProfileService clientProfileService) {
         this.userRepository = userRepository;
         this.modelMapper = modelMapper;
         this.passwordEncoder = passwordEncoder;
+        this.clientProfileService = clientProfileService;
     }
 
     @Override
+    @Transactional
     public UserDTO addUser(UserRegisterDTO user) {
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new AlreadyExistException("User with email " + user.getEmail() + " already exists.");
@@ -44,6 +48,9 @@ public class UserServiceImpl implements UserService {
         entity.setPassword(encodedPassword);
 
         User savedUser = userRepository.save(entity);
+
+        clientProfileService.createProfile(savedUser);
+
         return modelMapper.map(savedUser, UserDTO.class);
     }
 
@@ -55,6 +62,4 @@ public class UserServiceImpl implements UserService {
 
         return modelMapper.map(userRepository.findByEmail(email), UserDTO.class);
     }
-
-
 }

@@ -27,8 +27,7 @@ public class ClientProfile {
     @Column(nullable = false)
     private boolean blocked = false;
 
-    public ClientProfile(User user, BigDecimal balance) {
+    public ClientProfile(User user) {
         this.user = user;
-        this.balance = balance;
     }
 }

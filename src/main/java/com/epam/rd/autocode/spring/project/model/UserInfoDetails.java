@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.model;
 
+import com.epam.rd.autocode.spring.project.model.enums.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -14,11 +15,15 @@ public class UserInfoDetails implements UserDetails {
     private String email;
     private String password;
     private List<GrantedAuthority> authorities;
+    private boolean blocked;
+    private Role role;
 
-    public UserInfoDetails(User user) {
+    public UserInfoDetails(User user, ClientProfile clientProfile) {
         this.email = user.getEmail();
         this.password = user.getPassword();
         this.authorities = List.of(new SimpleGrantedAuthority(user.getRole().name()));
+        this.role = user.getRole();
+        this.blocked = (clientProfile != null && clientProfile.isBlocked());
     }
 
     @Override
@@ -43,7 +48,7 @@ public class UserInfoDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !blocked;
     }
 
     @Override
