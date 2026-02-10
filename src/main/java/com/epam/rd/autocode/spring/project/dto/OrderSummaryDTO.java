@@ -20,4 +20,5 @@ public class OrderSummaryDTO {
     private OrderStatus status;
     private int totalItems;
     private String clientEmail;
+    private String employeeEmail;
 }

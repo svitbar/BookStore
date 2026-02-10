@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.dto.user.ClientDTO;
+import com.epam.rd.autocode.spring.project.dto.user.ClientSummaryDTO;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.ClientProfile;
 import com.epam.rd.autocode.spring.project.model.User;
@@ -9,6 +10,8 @@ import com.epam.rd.autocode.spring.project.repo.ClientProfileRepository;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,5 +76,34 @@ public class ClientProfileServiceImpl implements ClientProfileService {
                 .orElseThrow(() -> new NotFoundException("Client profile with id " + id + " not found"));
 
         clientProfileRepository.delete(client);
+    }
+
+    @Override
+    public Page<ClientSummaryDTO> getAllClients(Pageable pageable) {
+        Page<User> users = userRepository.findByRole(Role.ROLE_CLIENT, pageable);
+
+        return users.map(user -> {
+            ClientProfile profile = clientProfileRepository.findById(user.getId())
+                    .orElse(null);
+
+            ClientSummaryDTO dto = new ClientSummaryDTO();
+            dto.setId(user.getId());
+            dto.setUsername(user.getUsername());
+            dto.setEmail(user.getEmail());
+            dto.setBlocked(profile.isBlocked());
+            dto.setBalance(profile.getBalance());
+
+            return dto;
+        });
+    }
+
+    @Override
+    @Transactional
+    public void toggleBlockState(Long clientId) {
+        ClientProfile client = clientProfileRepository.findById(clientId)
+                .orElseThrow(() -> new NotFoundException("Client profile with id " + clientId + " not found"));
+
+        client.setBlocked(!client.isBlocked());
+        clientProfileRepository.save(client);
     }
 }

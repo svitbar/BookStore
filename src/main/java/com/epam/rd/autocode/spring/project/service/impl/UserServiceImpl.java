@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
+import com.epam.rd.autocode.spring.project.dto.user.EmployeeRegisterDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UpdatePasswordDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UserDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UserRegisterDTO;
@@ -14,9 +15,13 @@ import com.epam.rd.autocode.spring.project.service.OrderService;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.utils.CookieUtils;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -112,5 +117,35 @@ public class UserServiceImpl implements UserService {
         }
 
         userRepository.delete(user);
+    }
+
+    @Override
+    public UserDTO registerEmployee(EmployeeRegisterDTO employeeDTO) {
+        if (userRepository.existsByEmail(employeeDTO.getEmail())) {
+            throw new AlreadyExistException("User with email " + employeeDTO.getEmail() + " already exists");
+        }
+
+        if (userRepository.existsByUsername(employeeDTO.getUsername())) {
+            throw new AlreadyExistException("Username " + employeeDTO.getUsername() + " is already taken");
+        }
+
+        String encodedPassword = passwordEncoder.encode(employeeDTO.getPassword());
+
+        User user = new User(
+                employeeDTO.getEmail(),
+                encodedPassword,
+                employeeDTO.getUsername(),
+                Role.ROLE_EMPLOYEE
+        );
+
+        User savedUser = userRepository.save(user);
+
+        return modelMapper.map(savedUser, UserDTO.class);
+    }
+
+    @Override
+    public Page<UserDTO> getAllEmployees(Pageable pageable) {
+        return userRepository.findByRole(Role.ROLE_EMPLOYEE, pageable)
+                .map(user -> modelMapper.map(user, UserDTO.class));
     }
 }

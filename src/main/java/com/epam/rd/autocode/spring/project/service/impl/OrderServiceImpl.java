@@ -6,6 +6,8 @@ import com.epam.rd.autocode.spring.project.exception.CartEmptyException;
 import com.epam.rd.autocode.spring.project.exception.NotEnoughMoneyException;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.*;
+import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
+import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.CartRepository;
 import com.epam.rd.autocode.spring.project.repo.ClientProfileRepository;
 import com.epam.rd.autocode.spring.project.repo.OrderRepository;
@@ -18,7 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional(readOnly = true)
@@ -81,8 +83,14 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Page<OrderSummaryDTO> getAllClientOrders(Long userId, Pageable pageable) {
-        return orderRepository.findByClientId(userId, pageable)
+    public Page<OrderSummaryDTO> getAllOrdersByClientId(Long clientId, Pageable pageable) {
+        return orderRepository.findByClientId(clientId, pageable)
+                .map(entity -> modelMapper.map(entity, OrderSummaryDTO.class));
+    }
+
+    @Override
+    public Page<OrderSummaryDTO> getAllOrdersByEmployeeId(Long employeeId, Pageable pageable) {
+        return orderRepository.findByEmployeeId(employeeId, pageable)
                 .map(entity -> modelMapper.map(entity, OrderSummaryDTO.class));
     }
 
@@ -102,5 +110,44 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void deleteAllOrders(Long userId) {
         orderRepository.deleteAllByClientId(userId);
+    }
+
+    @Override
+    @Transactional
+    public void updateOrderStatus(Long orderId, OrderStatus status, Long userId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
+
+        if (!Objects.equals(order.getEmployee().getId(), userId)) {
+            throw new RuntimeException("This employee is not assign to this order");
+        }
+
+        order.setOrderStatus(status);
+        orderRepository.save(order);
+    }
+
+    @Override
+    public Page<OrderSummaryDTO> getUnassignedOrders(Pageable pageable) {
+        return orderRepository.findAllByOrderStatusAndEmployeeIsNull(OrderStatus.PENDING, pageable)
+                .map(order -> modelMapper.map(order, OrderSummaryDTO.class));
+    }
+
+    @Override
+    @Transactional
+    public void assignOrderToEmployee(Long orderId, Long employeeId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
+
+        User employee = userRepository.findById(employeeId)
+                .orElseThrow(() -> new NotFoundException("Employee not found"));
+
+        if (employee.getRole() != Role.ROLE_EMPLOYEE && employee.getRole() != Role.ROLE_ADMIN) {
+            throw new IllegalArgumentException("User is not an employee");
+        }
+
+        order.setEmployee(employee);
+        order.setOrderStatus(OrderStatus.CONFIRMED);
+
+        orderRepository.save(order);
     }
 }
