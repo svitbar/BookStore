@@ -8,6 +8,7 @@ import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
+import com.epam.rd.autocode.spring.project.service.CartService;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.utils.CookieUtils;
@@ -24,12 +25,14 @@ public class UserServiceImpl implements UserService {
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
     private final ClientProfileService clientProfileService;
+    private final CartService cartService;
 
-    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper, PasswordEncoder passwordEncoder, ClientProfileService clientProfileService) {
+    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper, PasswordEncoder passwordEncoder, ClientProfileService clientProfileService, CartService cartService) {
         this.userRepository = userRepository;
         this.modelMapper = modelMapper;
         this.passwordEncoder = passwordEncoder;
         this.clientProfileService = clientProfileService;
+        this.cartService = cartService;
     }
 
     @Override
@@ -52,6 +55,7 @@ public class UserServiceImpl implements UserService {
         User savedUser = userRepository.save(entity);
 
         clientProfileService.createProfile(savedUser);
+        cartService.createCart(savedUser);
 
         return modelMapper.map(savedUser, UserDTO.class);
     }
@@ -100,6 +104,7 @@ public class UserServiceImpl implements UserService {
 
         if (user.getRole() == Role.ROLE_CLIENT) {
             clientProfileService.deleteProfile(id);
+            cartService.deleteCart(id);
         }
 
         userRepository.delete(user);
