@@ -10,6 +10,7 @@ import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
 import com.epam.rd.autocode.spring.project.service.CartService;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
+import com.epam.rd.autocode.spring.project.service.OrderService;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.utils.CookieUtils;
 import org.modelmapper.ModelMapper;
@@ -26,13 +27,15 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final ClientProfileService clientProfileService;
     private final CartService cartService;
+    private final OrderService orderService;
 
-    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper, PasswordEncoder passwordEncoder, ClientProfileService clientProfileService, CartService cartService) {
+    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper, PasswordEncoder passwordEncoder, ClientProfileService clientProfileService, CartService cartService, OrderService orderService) {
         this.userRepository = userRepository;
         this.modelMapper = modelMapper;
         this.passwordEncoder = passwordEncoder;
         this.clientProfileService = clientProfileService;
         this.cartService = cartService;
+        this.orderService = orderService;
     }
 
     @Override
@@ -105,6 +108,7 @@ public class UserServiceImpl implements UserService {
         if (user.getRole() == Role.ROLE_CLIENT) {
             clientProfileService.deleteProfile(id);
             cartService.deleteCart(id);
+            orderService.deleteAllOrders(id);
         }
 
         userRepository.delete(user);

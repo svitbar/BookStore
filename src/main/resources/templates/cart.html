@@ -93,7 +93,7 @@
                             <span class="h5">Total</span>
                             <span class="h5 fw-bold">$<span th:text="${cart.totalPrice}">0.00</span></span>
                         </div>
-                        <form th:action="@{/cart/confirm}" method="post">
+                        <form th:action="@{/orders/new}" method="post">
                             <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
                                 PROCEED TO CHECKOUT
                             </button>

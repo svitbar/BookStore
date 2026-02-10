@@ -187,21 +187,51 @@
                     <table class="table">
                         <thead>
                         <tr>
-                            <th>Order ID</th>
+                            <th>
+                                <a class="text-decoration-none text-dark"
+                                   th:href="@{/account/orders(sort='id')}">Order ID</a>
+                            </th>
                             <th>Date</th>
-                            <th>Total</th>
+                            <th>
+                                <a class="text-decoration-none text-dark"
+                                   th:href="@{/account/orders(sort='totalPrice')}">Total</a>
+                            </th>
                             <th>Status</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="order : ${orders}">
                             <td th:text="${order.id}">#123</td>
-                            <td th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy')}">01-01-2026</td>
+                            <td th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy')}">01-01-2026</td>
                             <td th:text="${#numbers.formatCurrency(order.totalPrice)}">$19.99</td>
                             <td><span class="badge bg-info" th:text="${order.status}">PENDING</span></td>
+                            <td>
+                                <a th:href="@{/orders/{id}(id=${order.id})}"
+                                   class="btn btn-info btn-sm">
+                                    View
+                                </a>
+                            </td>
                         </tr>
                         </tbody>
                     </table>
+                    <nav th:if="${totalPages > 1}" class="mt-4">
+                        <ul class="pagination justify-content-center gap-3">
+
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/account/orders(page=${currentPage - 1}, sort=${currentSortField})}">
+                                    Prev
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/account/orders(page=${currentPage + 1}, sort=${currentSortField})}">
+                                    Next
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
                 </div>
 
             </div>

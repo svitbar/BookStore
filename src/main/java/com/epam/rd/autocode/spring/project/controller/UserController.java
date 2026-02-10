@@ -1,13 +1,16 @@
 package com.epam.rd.autocode.spring.project.controller;
 
+import com.epam.rd.autocode.spring.project.dto.OrderSummaryDTO;
 import com.epam.rd.autocode.spring.project.dto.user.*;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
+import com.epam.rd.autocode.spring.project.service.OrderService;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.utils.CookieUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,15 +24,19 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 public class UserController {
 
     private final UserService userService;
     private final ClientProfileService clientProfileService;
+    public final OrderService orderService;
 
-    public UserController(UserService userService, ClientProfileService clientProfileService) {
+    public UserController(UserService userService, ClientProfileService clientProfileService, OrderService orderService) {
         this.userService = userService;
         this.clientProfileService = clientProfileService;
+        this.orderService = orderService;
     }
 
     // SIGN UP - ONLY CLIENTS
@@ -186,9 +193,21 @@ public class UserController {
     @GetMapping("/account/orders")
     public String showOrders(
             @AuthenticationPrincipal UserInfoDetails userDetails,
-            Model model
+            Model model,
+            @PageableDefault(size = 5, sort = "totalPrice") Pageable pageable
     ) {
         UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+        Page<OrderSummaryDTO> orderPage = orderService.getAllClientOrders(user.getId(), pageable);
+
+        String currentSort = pageable.getSort().stream()
+                .map(order -> order.getProperty() + "," + order.getDirection().name().toLowerCase())
+                .findFirst()
+                .orElse("totalPrice,asc");
+        model.addAttribute("currentSortField", currentSort);
+
+        model.addAttribute("orders", orderPage.getContent());
+        model.addAttribute("currentPage", orderPage.getNumber());
+        model.addAttribute("totalPages", orderPage.getTotalPages());
 
         model.addAttribute("user", user);
         model.addAttribute("activeTab", "orders");
