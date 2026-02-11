@@ -125,8 +125,20 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
 
-        if (!Objects.equals(order.getEmployee().getId(), userId)) {
-            throw new RuntimeException("This employee is not assign to this order");
+        if (order.getEmployee() == null || !Objects.equals(order.getEmployee().getId(), userId)) {
+            throw new IllegalArgumentException("You are not assigned to this order");
+        }
+
+        if (order.getOrderStatus() == OrderStatus.DELIVERED || order.getOrderStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot change status of " + order.getOrderStatus() + " order");
+        }
+
+        if (status == OrderStatus.CANCELLED) {
+            ClientProfile clientProfile = clientProfileRepository.findById(order.getClient().getId())
+                    .orElseThrow(() -> new NotFoundException("Client profile with id " + userId + " not found"));
+
+            clientProfile.setBalance(clientProfile.getBalance().add(order.getTotalPrice()));
+            clientProfileRepository.save(clientProfile);
         }
 
         order.setOrderStatus(status);

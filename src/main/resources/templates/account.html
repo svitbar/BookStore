@@ -308,7 +308,21 @@
                                 <td th:text="${order.clientEmail}">client@mail.com</td>
                                 <td th:text="${#numbers.formatCurrency(order.totalPrice)}">$0.00</td>
                                 <td>
-                                    <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post" class="d-inline">
+
+                                    <div th:if="${order.status == T(com.epam.rd.autocode.spring.project.model.enums.OrderStatus).DELIVERED || order.status == T(com.epam.rd.autocode.spring.project.model.enums.OrderStatus).CANCELLED}">
+                                        <span class="badge"
+                                              th:classappend="${order.status == T(com.epam.rd.autocode.spring.project.model.enums.OrderStatus).DELIVERED} ? 'bg-success' : 'bg-danger'"
+                                              th:text="${order.status}">DELIVERED
+                                        </span>
+
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-lock-fill"></i> Final
+                                        </small>
+                                    </div>
+
+                                    <form th:unless="${order.status == T(com.epam.rd.autocode.spring.project.model.enums.OrderStatus).DELIVERED ||
+                                       order.status == T(com.epam.rd.autocode.spring.project.model.enums.OrderStatus).CANCELLED}"
+                                            th:action="@{/orders/{id}/status(id=${order.id})}" method="post" class="d-inline">
                                         <input type="hidden" name="orderId" th:value="${order.id}">
                                         <select name="newStatus" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
                                             <option th:each="status : ${allStatuses}"
