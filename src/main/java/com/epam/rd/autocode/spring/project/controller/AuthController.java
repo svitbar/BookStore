@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -53,6 +55,9 @@ public class AuthController {
             return "redirect:/account";
         } catch (BadCredentialsException e) {
             model.addAttribute("errorMessage", "Invalid email or password");
+            return "login";
+        } catch (LockedException e) {
+            model.addAttribute("errorMessage", "Account is blocked. Please contact support.");
             return "login";
         }
     }

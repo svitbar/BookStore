@@ -1,6 +1,5 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
-import com.epam.rd.autocode.spring.project.exception.AccountBlockedException;
 import com.epam.rd.autocode.spring.project.model.ClientProfile;
 import com.epam.rd.autocode.spring.project.model.User;
 import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
@@ -31,10 +30,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         ClientProfile clientProfile = null;
         if (user.getRole() == Role.ROLE_CLIENT) {
             clientProfile = clientProfileRepository.findById(user.getId()).orElse(null);
-
-            if (clientProfile != null && clientProfile.isBlocked()) {
-                throw new AccountBlockedException("Account is blocked. Please contact support.");
-            }
         }
 
         return new UserInfoDetails(user, clientProfile);
