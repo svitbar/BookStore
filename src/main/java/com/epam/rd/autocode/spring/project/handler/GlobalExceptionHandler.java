@@ -1,11 +1,10 @@
 package com.epam.rd.autocode.spring.project.handler;
 
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-
-import java.nio.file.AccessDeniedException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -23,7 +22,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public String handleAccessDenied(
-            NotFoundException ex,
+            AccessDeniedException ex,
             Model model
     ) {
         model.addAttribute("status", 403);
@@ -41,6 +40,8 @@ public class GlobalExceptionHandler {
         model.addAttribute("status", 500);
         model.addAttribute("error", "Internal Server Error");
         model.addAttribute("message", ex.getMessage());
+
+        ex.printStackTrace();
 
         return "error";
     }
