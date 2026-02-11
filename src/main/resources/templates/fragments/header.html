@@ -19,7 +19,7 @@
                 </select>
             </form>
 
-            <a sec:authorize="isAuthenticated()"
+            <a sec:authorize="hasRole('CLIENT')"
                th:href="@{/cart}"
                class="btn btn-outline-light btn-sm">
                 Cart
