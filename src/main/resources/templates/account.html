@@ -388,23 +388,50 @@
                     </div>
                     <hr>
 
-                    <div class="collapse mb-4" id="employeeForm">
+                    <div class="collapse mb-4" id="employeeForm" th:classappend="${showEmployeeForm} ? 'show' : ''">
                         <div class="card border-primary shadow-sm">
                             <div class="card-header bg-primary text-white">New Employee Details</div>
                             <div class="card-body">
-                                <form th:action="@{/users/employees/add}" method="post">
+                                <form th:action="@{/users/employees/add}" th:object="${employee}" method="post">
                                     <div class="row g-3">
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Username</label>
-                                            <input type="text" name="username" class="form-control" placeholder="jdoe_staff" required>
+                                            <input type="text"
+                                                   th:field="*{username}"
+                                                   class="form-control"
+                                                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                                                   placeholder="jdoe_staff"
+                                                   required>
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('username')}"
+                                                 th:errors="*{username}">
+                                            </div>
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Email Address</label>
-                                            <input type="email" name="email" class="form-control" placeholder="employee@bookstore.com" required>
+                                            <input type="email"
+                                                   th:field="*{email}"
+                                                   class="form-control"
+                                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                                   placeholder="employee@bookstore.com"
+                                                   required>
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('email')}"
+                                                 th:errors="*{email}">
+                                            </div>
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Password</label>
-                                            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                                            <input type="password"
+                                                   th:field="*{password}"
+                                                   class="form-control"
+                                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                                   placeholder="••••••••"
+                                                   required>
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('password')}"
+                                                 th:errors="*{password}">
+                                            </div>
                                         </div>
                                         <div class="col-12 text-end">
                                             <button type="submit" class="btn btn-success px-4">Create Account</button>
@@ -431,10 +458,10 @@
                                     <td th:text="${emp.email}">worker@store.com</td>
                                     <td class="text-center">
                                         <form th:action="@{/users/{id}/delete((id=${emp.id}))}" method="post"
-                                              onsubmit="return confirm('Demote this employee? they will lose all management access.')">
+                                              onsubmit="return confirm('Demote this employee?')">
                                             <input type="hidden" name="employeeId" th:value="${emp.id}">
                                             <button type="submit" class="btn btn-outline-danger btn-sm">
-                                                <i class="bi bi-person-dash me-1"></i> Delete Employee
+                                                <i class="bi bi-person-dash me-1"></i> Delete
                                             </button>
                                         </form>
                                     </td>

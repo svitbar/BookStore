@@ -16,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class UserController {
@@ -104,23 +105,51 @@ public class UserController {
         model.addAttribute("totalPages", employees.getTotalPages());
         model.addAttribute("activeTab", "manage-staff");
 
+        if (!model.containsAttribute("employee")) {
+            model.addAttribute("employee", new EmployeeRegisterDTO());
+        }
+
         return "account";
     }
 
     @PostMapping("/users/employees/add")
     @PreAuthorize("hasRole('ADMIN')")
     public String addEmployee(
-            @RequestParam String username,
-            @RequestParam String email,
-            @RequestParam String password
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            @PageableDefault(size = 5, sort = "username") Pageable pageable,
+            @Valid @ModelAttribute("employee") EmployeeRegisterDTO employeeDTO,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes
     ) {
-        EmployeeRegisterDTO employeeDTO = new EmployeeRegisterDTO();
-        employeeDTO.setUsername(username);
-        employeeDTO.setEmail(email);
-        employeeDTO.setPassword(password);
+        if (result.hasErrors()) {
+            UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+            Page<UserDTO> employees = userService.getAllEmployees(pageable);
 
-        userService.registerEmployee(employeeDTO);
-        return "redirect:/users/employees";
+            model.addAttribute("user", user);
+            model.addAttribute("employees", employees);
+            model.addAttribute("activeTab", "manage-staff");
+            model.addAttribute("showEmployeeForm", true);
+
+            return "account";
+        }
+
+        try {
+            userService.registerEmployee(employeeDTO);
+
+            return "redirect:/users/employees";
+        } catch (AlreadyExistException e) {
+            // redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+            Page<UserDTO> employees = userService.getAllEmployees(pageable);
+
+            model.addAttribute("user", user);
+            model.addAttribute("employees", employees);
+            model.addAttribute("activeTab", "manage-staff");
+            model.addAttribute("showEmployeeForm", true);
+            model.addAttribute("errorMessage", e.getMessage());
+            return "account";
+        }
     }
 
     @PostMapping("/users/{employeeId}/delete")
