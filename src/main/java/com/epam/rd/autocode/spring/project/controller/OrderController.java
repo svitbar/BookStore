@@ -3,6 +3,7 @@ package com.epam.rd.autocode.spring.project.controller;
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
 import com.epam.rd.autocode.spring.project.dto.OrderSummaryDTO;
 import com.epam.rd.autocode.spring.project.dto.user.UserDTO;
+import com.epam.rd.autocode.spring.project.exception.NotEnoughMoneyException;
 import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
 import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import com.epam.rd.autocode.spring.project.service.OrderService;
@@ -32,10 +33,15 @@ public class OrderController {
     @PostMapping("/new")
     @PreAuthorize("hasRole('CLIENT')")
     public String createOrder(
-            @AuthenticationPrincipal UserInfoDetails userDetails
+            @AuthenticationPrincipal UserInfoDetails userDetails,
+            RedirectAttributes redirectAttributes
     ) {
-        UserDTO user = userService.getUserByEmail(userDetails.getUsername());
-        orderService.createOrder(user.getId());
+        try {
+            UserDTO user = userService.getUserByEmail(userDetails.getUsername());
+            orderService.createOrder(user.getId());
+        } catch (NotEnoughMoneyException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
 
         return "redirect:/cart";
     }
