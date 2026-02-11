@@ -94,7 +94,7 @@ public class OrderController {
         return "order-details";
     }
 
-    @GetMapping("/assign")
+    @GetMapping("/assigned")
     @PreAuthorize("hasRole('EMPLOYEE')")
     public String showEmployeeOrders(
             @AuthenticationPrincipal UserInfoDetails userDetails,
@@ -124,10 +124,10 @@ public class OrderController {
         UserDTO employee = userService.getUserByEmail(userDetails.getUsername());
         orderService.updateOrderStatus(orderId, newStatus, employee.getId());
 
-        return "redirect:/orders/assign";
+        return "redirect:/orders/assigned";
     }
 
-    @GetMapping("/unassign")
+    @GetMapping("/unassigned")
     @PreAuthorize("hasRole('ADMIN')")
     public String showOrderAssignments(
             @AuthenticationPrincipal UserInfoDetails userDetails,
@@ -156,6 +156,6 @@ public class OrderController {
     ) {
         orderService.assignOrderToEmployee(orderId, employeeId);
 
-        return "redirect:/unassign";
+        return "redirect:/orders/unassigned";
     }
 }

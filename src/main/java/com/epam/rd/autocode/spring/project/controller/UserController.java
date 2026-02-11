@@ -78,7 +78,7 @@ public class UserController {
         return "account";
     }
 
-    @PostMapping("/users/{clientId}/status")
+    @PostMapping("/users/{clientId}/block")
     @PreAuthorize("hasRole('EMPLOYEE')")
     public String toggleAccountState(
             @PathVariable Long clientId

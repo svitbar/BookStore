@@ -93,7 +93,7 @@ public class AuthController {
 
 //        AuthResponseDTO tokens = refreshTokenService.rotate(refreshToken);
 
-        Cookie access = CookieUtils.addCookie("ACCESS_TOKEN", newAccessToken, 60);
+        Cookie access = CookieUtils.addCookie("ACCESS_TOKEN", newAccessToken, 60 * 5);
 
         response.addCookie(access);
 //        response.addCookie(refresh);

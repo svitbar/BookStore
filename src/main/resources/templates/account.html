@@ -308,7 +308,7 @@
                                 <td th:text="${order.clientEmail}">client@mail.com</td>
                                 <td th:text="${#numbers.formatCurrency(order.totalPrice)}">$0.00</td>
                                 <td>
-                                    <form th:action="@{/orders/assign/status}" method="post" class="d-inline">
+                                    <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post" class="d-inline">
                                         <input type="hidden" name="orderId" th:value="${order.id}">
                                         <select name="newStatus" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
                                             <option th:each="status : ${allStatuses}"
@@ -352,7 +352,7 @@
                             </span>
                             </td>
                             <td>
-                                <form th:action="@{/users/clients/block}" method="post">
+                                <form th:action="@{/users/{id}/block(id=${client.id})}" method="post">
                                     <input type="hidden" name="clientId" th:value="${client.id}">
                                     <button type="submit"
                                             th:class="${client.blocked} ? 'btn btn-outline-success btn-sm' : 'btn btn-outline-danger btn-sm'"
@@ -470,7 +470,7 @@
                                     <td th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy')}">10 Feb 2026</td>
                                     <td class="fw-bold" th:text="${#numbers.formatCurrency(order.totalPrice)}">$0.00</td>
                                     <td>
-                                        <form th:action="@{/account/admin/orders/assign}" method="post" class="d-flex gap-2">
+                                        <form th:action="@{/orders/{id}/assign(id=${order.id})}" method="post" class="d-flex gap-2">
                                             <input type="hidden" name="orderId" th:value="${order.id}">
                                             <select name="employeeId" class="form-select form-select-sm" required>
                                                 <option value="" selected disabled>Select Employee...</option>

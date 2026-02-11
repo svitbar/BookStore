@@ -17,6 +17,7 @@ import com.epam.rd.autocode.spring.project.service.OrderService;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -99,8 +100,14 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Order with id " + id + " not found"));
 
-        if (!order.getClient().getId().equals(userId)) {
-            throw new IllegalArgumentException("Order does not belong to this user");
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User with id " + userId + "doesn't exist"));
+
+        boolean isOwner = order.getClient().getId().equals(user.getId());
+        boolean isStaff = user.getRole() == Role.ROLE_EMPLOYEE;
+
+        if (!isOwner && !isStaff) {
+            throw new AccessDeniedException("You do not have permission to view this order");
         }
 
         return modelMapper.map(order, OrderDTO.class);

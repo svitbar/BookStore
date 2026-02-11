@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6" lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Order Details - Bookstore</title>
@@ -15,7 +16,10 @@
         <h2>
             <i class="bi bi-receipt"></i> Order <span th:text="${'#' + order.id}">#123</span>
         </h2>
-        <a th:href="@{/orders/my}" class="btn btn-outline-secondary">
+        <a sec:authorize="hasRole('CLIENT')" th:href="@{/orders/my}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Orders
+        </a>
+        <a sec:authorize="hasRole('EMPLOYEE')" th:href="@{/orders/assigned}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Back to Orders
         </a>
     </div>
@@ -53,6 +57,16 @@
         </div>
 
         <div class="col-md-4">
+
+            <div sec:authorize="hasRole('EMPLOYEE')" class="card mb-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Customer Details</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Email:</strong> <span th:text="${order.client.email}">client@mail.com</span></p>
+                </div>
+            </div>
+
             <div class="card mb-4">
                 <div class="card-header bg-primary text-white">
                     <h5 class="mb-0">Order Summary</h5>
