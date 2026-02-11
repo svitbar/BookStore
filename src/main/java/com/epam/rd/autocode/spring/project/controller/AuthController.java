@@ -8,6 +8,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,26 +34,31 @@ public class AuthController {
     public String login(
             @Valid @ModelAttribute("user") AuthRequestDTO requestDTO,
             BindingResult result,
-            HttpServletResponse response
+            HttpServletResponse response,
+            Model model
     ) {
         if (result.hasErrors()) {
             return "login";
         }
 
-        AuthResponseDTO tokens = authService.authenticate(requestDTO);
+        try {
+            AuthResponseDTO tokens = authService.authenticate(requestDTO);
 
-        Cookie access = CookieUtils.addCookie("ACCESS_TOKEN", tokens.getAccessToken(), 60);
-        Cookie refresh = CookieUtils.addCookie("REFRESH_TOKEN", tokens.getRefreshToken(), 7 * 24 * 3600);
+            Cookie access = CookieUtils.addCookie("ACCESS_TOKEN", tokens.getAccessToken(), 60 * 5);
+            Cookie refresh = CookieUtils.addCookie("REFRESH_TOKEN", tokens.getRefreshToken(), 7 * 24 * 3600);
 
-        response.addCookie(access);
-        response.addCookie(refresh);
+            response.addCookie(access);
+            response.addCookie(refresh);
 
-        return "redirect:/account";
+            return "redirect:/account";
+        } catch (BadCredentialsException e) {
+            model.addAttribute("errorMessage", "Invalid email or password");
+            return "login";
+        }
     }
 
     @PostMapping("/logout")
     public String logout(
-            HttpServletRequest request,
             HttpServletResponse response
     ) {
         CookieUtils.deleteCookie("ACCESS_TOKEN", response);
@@ -74,9 +80,9 @@ public class AuthController {
             return "redirect:/auth/login";
         }
 
-        if (!authService.isValidRefreshToken(refreshToken)) {
-            throw new RuntimeException("Invalid Refresh Token 401");
-        }
+//        if (!authService.isValidRefreshToken(refreshToken)) {
+//            throw new RuntimeException("Invalid Refresh Token 401");
+//        }
 
         String newAccessToken = authService.generateAccessTokenFromRefreshToken(refreshToken);
 

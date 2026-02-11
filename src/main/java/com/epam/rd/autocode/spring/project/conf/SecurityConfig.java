@@ -39,21 +39,23 @@ public class SecurityConfig {
                 .sessionManagement(session -> {
                     session.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
                 })
-                .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers(
-                            "/auth/login",
-                            "/auth/refresh",
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.sendRedirect("/auth/login");
+                        })
+                )
+                .authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/auth/login", "/signup").anonymous()
+                    .requestMatchers(
                             "/css/**",
                             "/js/**",
-                            "/signup",
                             "/books",
                             "/books/**",
                             "/h2-console/**"
                     ).permitAll()
-                    .requestMatchers("/admin/**").hasRole("ADMIN")
-                    .requestMatchers("/employee/**").hasAnyRole("EMPLOYEE", "ADMIN")
-                    .anyRequest().authenticated();
-                })
+                    .requestMatchers("/account/**").authenticated()
+                    .anyRequest().authenticated()
+                )
                 // .oauth2ResourceServer(oauth2 -> oauth2.jwt(withDefaults()))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

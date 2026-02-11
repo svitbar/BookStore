@@ -22,18 +22,21 @@
                     <h5 class="text-muted mb-4">Account</h5>
                     <ul class="nav nav-pills flex-column">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${activeTab == 'profile'} ? 'active'" th:href="@{/account}">
+                            <a class="nav-link" th:classappend="${activeTab == 'profile'} ? 'active'"
+                               th:href="@{/account}">
                                 <i class="bi bi-person me-2"></i> Profile
                             </a>
                         </li>
 
                         <li class="nav-item" sec:authorize="hasRole('CLIENT')">
-                            <a class="nav-link" th:classappend="${activeTab == 'balance'} ? 'active'" th:href="@{/account/balance}">
+                            <a class="nav-link" th:classappend="${activeTab == 'balance'} ? 'active'"
+                               th:href="@{/account/balance}">
                                 <i class="bi bi-wallet2 me-2"></i> Balance
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasRole('CLIENT')">
-                            <a class="nav-link" th:classappend="${activeTab == 'orders'} ? 'active'" th:href="@{/account/orders}">
+                            <a class="nav-link" th:classappend="${activeTab == 'orders'} ? 'active'"
+                               th:href="@{/orders/my}">
                                 <i class="bi bi-bag-check me-2"></i> My Orders
                             </a>
                         </li>
@@ -42,12 +45,14 @@
                             <h6 class="ps-3 text-muted small text-uppercase">Management</h6>
                         </li>
                         <li class="nav-item" sec:authorize="hasRole('EMPLOYEE')">
-                            <a class="nav-link" th:classappend="${activeTab == 'employee-orders'} ? 'active'" th:href="@{/account/employee/orders}">
+                            <a class="nav-link" th:classappend="${activeTab == 'employee-orders'} ? 'active'"
+                               th:href="@{/orders/assigned}">
                                 <i class="bi bi-clipboard-check me-2"></i> Assigned Orders
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasRole('EMPLOYEE')">
-                            <a class="nav-link" th:classappend="${activeTab == 'manage-clients'} ? 'active'" th:href="@{/account/employee/clients}">
+                            <a class="nav-link" th:classappend="${activeTab == 'manage-clients'} ? 'active'"
+                               th:href="@{/users/clients}">
                                 <i class="bi bi-people me-2"></i> Manage Clients
                             </a>
                         </li>
@@ -56,12 +61,14 @@
                             <h6 class="ps-3 text-muted small text-uppercase">Admin Panel</h6>
                         </li>
                         <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                            <a class="nav-link" th:classappend="${activeTab == 'manage-staff'} ? 'active'" th:href="@{/account/admin/staff}">
+                            <a class="nav-link" th:classappend="${activeTab == 'manage-staff'} ? 'active'"
+                               th:href="@{/users/employees}">
                                 <i class="bi bi-person-badge me-2"></i> Manage Staff
                             </a>
                         </li>
                         <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                            <a class="nav-link" th:classappend="${activeTab == 'order-assignments'} ? 'active'" th:href="@{/account/admin/orders}">
+                            <a class="nav-link" th:classappend="${activeTab == 'order-assignments'} ? 'active'"
+                               th:href="@{/orders/unassigned}">
                                 <i class="bi bi-person-gear me-2"></i> Assign Orders
                             </a>
                         </li>
@@ -127,7 +134,10 @@
                                                th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'"
                                                placeholder="••••••••"
                                                required>
-                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+                                        <div class="invalid-feedback"
+                                             th:if="${#fields.hasErrors('newPassword')}"
+                                             th:errors="*{newPassword}">
+                                        </div>
                                     </div>
                                 </div>
 
@@ -141,7 +151,10 @@
                                                placeholder="••••••••"
                                                required>
 
-                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                                        <div class="invalid-feedback"
+                                             th:if="${#fields.hasErrors('confirmPassword')}"
+                                             th:errors="*{confirmPassword}">
+                                        </div>
                                     </div>
                                 </div>
                                 <button type="submit" class="btn btn-warning">
@@ -173,7 +186,7 @@
 
                     <div class="card bg-primary text-white p-4 mb-4">
                         <small class="opacity-75">Current Balance</small>
-                        <h1 class="mb-0" th:text="${'$' + #numbers.formatDecimal(balance, 1, 2)}">$0.00</h1>
+                        <h1 class="mb-0" th:text="${'$' + #numbers.formatDecimal(balance, 1, 1)}">$0.00</h1>
                     </div>
 
                     <div class="card">
@@ -221,12 +234,12 @@
                             <tr>
                                 <th>
                                     <a class="text-decoration-none text-dark"
-                                       th:href="@{/account/orders(sort='id')}">Order ID</a>
+                                       th:href="@{/orders/my(sort='id')}">Order ID</a>
                                 </th>
                                 <th>Date</th>
                                 <th>
                                     <a class="text-decoration-none text-dark"
-                                       th:href="@{/account/orders(sort='totalPrice')}">Total</a>
+                                       th:href="@{/orders/my(sort='totalPrice')}">Total</a>
                                 </th>
                                 <th>Status</th>
                             </tr>
@@ -238,9 +251,9 @@
                                 <td th:text="${#numbers.formatCurrency(order.totalPrice)}">$19.99</td>
                                 <td><span class="badge bg-info" th:text="${order.status}">PENDING</span></td>
                                 <td>
-                                    <a th:href="@{/orders/{id}(id=${order.id})}"
-                                       class="btn btn-info btn-sm">
-                                        View
+                                    <a th:href="@{/orders/my/{id}(id=${order.id})}"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Details
                                     </a>
                                 </td>
                             </tr>
@@ -251,14 +264,14 @@
 
                                 <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
                                     <a class="page-link"
-                                       th:href="@{/account/orders(page=${currentPage - 1}, sort=${currentSortField})}">
+                                       th:href="@{/orders/my(page=${currentPage - 1}, sort=${currentSortField})}">
                                         Prev
                                     </a>
                                 </li>
 
                                 <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
                                     <a class="page-link"
-                                       th:href="@{/account/orders(page=${currentPage + 1}, sort=${currentSortField})}">
+                                       th:href="@{/orders/my(page=${currentPage + 1}, sort=${currentSortField})}">
                                         Next
                                     </a>
                                 </li>
@@ -295,7 +308,7 @@
                                 <td th:text="${order.clientEmail}">client@mail.com</td>
                                 <td th:text="${#numbers.formatCurrency(order.totalPrice)}">$0.00</td>
                                 <td>
-                                    <form th:action="@{/account/employee/orders/update-status}" method="post" class="d-inline">
+                                    <form th:action="@{/orders/assign/status}" method="post" class="d-inline">
                                         <input type="hidden" name="orderId" th:value="${order.id}">
                                         <select name="newStatus" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
                                             <option th:each="status : ${allStatuses}"
@@ -306,7 +319,10 @@
                                     </form>
                                 </td>
                                 <td>
-                                    <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-outline-primary btn-sm">Details</a>
+                                    <a th:href="@{/orders/{id}(id=${order.id})}"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Details
+                                    </a>
                                 </td>
                             </tr>
                             </tbody>
@@ -336,7 +352,7 @@
                             </span>
                             </td>
                             <td>
-                                <form th:action="@{/account/employee/clients/toggle-status}" method="post">
+                                <form th:action="@{/users/clients/block}" method="post">
                                     <input type="hidden" name="clientId" th:value="${client.id}">
                                     <button type="submit"
                                             th:class="${client.blocked} ? 'btn btn-outline-success btn-sm' : 'btn btn-outline-danger btn-sm'"
@@ -353,7 +369,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <h3 class="mb-0">Staff Management</h3>
                         <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#employeeForm">
-                            <i class="bi bi-person-plus-fill me-2"></i>Register New Employee
+                            <i class="bi bi-person-plus-fill me-2"></i>Add New Employee
                         </button>
                     </div>
                     <hr>
@@ -362,7 +378,7 @@
                         <div class="card border-primary shadow-sm">
                             <div class="card-header bg-primary text-white">New Employee Details</div>
                             <div class="card-body">
-                                <form th:action="@{/account/admin/staff/add}" method="post">
+                                <form th:action="@{/users/employees/add}" method="post">
                                     <div class="row g-3">
                                         <div class="col-md-4">
                                             <label class="form-label fw-bold">Username</label>
@@ -373,7 +389,7 @@
                                             <input type="email" name="email" class="form-control" placeholder="employee@bookstore.com" required>
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label fw-bold">Initial Password</label>
+                                            <label class="form-label fw-bold">Password</label>
                                             <input type="password" name="password" class="form-control" placeholder="••••••••" required>
                                         </div>
                                         <div class="col-12 text-end">
@@ -400,7 +416,7 @@
                                     <td class="fw-bold" th:text="${emp.username}">worker_1</td>
                                     <td th:text="${emp.email}">worker@store.com</td>
                                     <td class="text-center">
-                                        <form th:action="@{/account/admin/staff/remove}" method="post"
+                                        <form th:action="@{/users/{id}/delete((id=${emp.id}))}" method="post"
                                               onsubmit="return confirm('Demote this employee? they will lose all management access.')">
                                             <input type="hidden" name="employeeId" th:value="${emp.id}">
                                             <button type="submit" class="btn btn-outline-danger btn-sm">
