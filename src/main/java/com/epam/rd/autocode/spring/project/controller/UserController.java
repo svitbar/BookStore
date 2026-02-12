@@ -70,7 +70,7 @@ public class UserController {
     @PreAuthorize("hasRole('EMPLOYEE')")
     public String showManageClients(
             @AuthenticationPrincipal UserInfoDetails userDetails,
-            @PageableDefault(size = 5, sort = "id") Pageable pageable,
+            @PageableDefault(size = 5) Pageable pageable,
             Model model
     ) {
         UserDTO user = userService.getUserByEmail(userDetails.getUsername());

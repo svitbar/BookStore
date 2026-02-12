@@ -287,6 +287,24 @@
                             </tr>
                             </tbody>
                         </table>
+
+                        <nav th:if="${totalPages > 1}" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/users/clients(page=${currentPage - 1}, sort=${currentSort})}">
+                                        <span><</span>
+                                    </a>
+                                </li>
+
+                                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/users/clients(page=${currentPage + 1}, sort=${currentSort})}">
+                                        <span>></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
                 </div>
 
@@ -296,8 +314,20 @@
                     <table class="table">
                         <thead>
                         <tr>
-                            <th th:text="#{auth.signup.username}">Username</th>
-                            <th th:text="#{auth.signup.email}">Email</th>
+                            <th>
+                                <span th:text="#{auth.signup.username}">Username</span>
+<!--                                <a class="text-decoration-none text-dark"-->
+<!--                                   th:href="@{/users/clients(page=${currentPage}, sort='id')}">-->
+<!--                                    <span th:text="#{auth.signup.username}">Username</span>-->
+<!--                                </a>-->
+                            </th>
+                            <th>
+                                <span th:text="#{auth.signup.email}">Email</span>
+<!--                                <a class="text-decoration-none text-dark"-->
+<!--                                   th:href="@{/users/clients(page=${currentPage}, sort='client.email')}">-->
+<!--                                    <span th:text="#{auth.signup.email}">Email</span>-->
+<!--                                </a>-->
+                            </th>
                             <th th:text="#{order.status}">Status</th>
                             <th th:text="#{order.action}">Action</th>
                         </tr>
@@ -307,9 +337,9 @@
                             <td th:text="${client.username}">User123</td>
                             <td th:text="${client.email}">user@mail.com</td>
                             <td>
-                <span th:class="${client.blocked} ? 'badge bg-danger' : 'badge bg-success'"
-                      th:text="${client.blocked} ? #{client.status.blocked} : #{client.status.active}">
-                </span>
+                            <span th:class="${client.blocked} ? 'badge bg-danger' : 'badge bg-success'"
+                                  th:text="${client.blocked} ? #{client.status.blocked} : #{client.status.active}">
+                            </span>
                             </td>
                             <td>
                                 <form th:action="@{/users/{id}/block(id=${client.id})}" method="post">
@@ -322,6 +352,24 @@
                         </tr>
                         </tbody>
                     </table>
+
+                    <nav th:if="${totalPages > 1}" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/users/clients(page=${currentPage - 1})}">
+                                    <span><</span>
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/users/clients(page=${currentPage + 1})}">
+                                    <span>></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
                 </div>
 
                 <div th:if="${activeTab == 'manage-staff'}">
@@ -418,6 +466,24 @@
                                 </tr>
                                 </tbody>
                             </table>
+
+                            <nav th:if="${totalPages > 1}" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                        <a class="page-link"
+                                           th:href="@{/orders/assigned(page=${currentPage + 1})}">
+                                            <span><</span>
+                                        </a>
+                                    </li>
+
+                                    <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                                        <a class="page-link"
+                                           th:href="@{/orders/assigned(page=${currentPage + 1})}">
+                                            <span>></span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
                         </div>
                     </div>
                 </div>
@@ -485,6 +551,24 @@
                                 </tr>
                                 </tbody>
                             </table>
+
+                            <nav th:if="${totalPages > 1}" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                        <a class="page-link"
+                                           th:href="@{/orders/unassigned(page=${currentPage - 1}, sort=${currentSort})}">
+                                            <span><</span>
+                                        </a>
+                                    </li>
+
+                                    <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                                        <a class="page-link"
+                                           th:href="@{/orders/unassigned(page=${currentPage + 1}, sort=${currentSort})}">
+                                            <span>></span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
                         </div>
                     </div>
                 </div>

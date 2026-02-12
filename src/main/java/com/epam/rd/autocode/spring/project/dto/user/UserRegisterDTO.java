@@ -17,18 +17,18 @@ import lombok.Setter;
 @PasswordMatches
 public class UserRegisterDTO {
     private Long id;
-    @NotBlank(message = "Email is required")
+    @NotBlank(message = "{validation.required}")
     @Email(message = "Invalid email format")
     private String email;
 
     @ValidPassword
-    @NotBlank(message = "Password is required")
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @NotBlank(message = "{validation.required}")
+    @Size(min = 8, message = "{validation.password.min}")
     private String password;
 
-    @NotBlank(message = "Username is required")
+    @NotBlank(message = "{validation.required}")
     private String username;
 
-    @NotBlank(message = "Please confirm your password")
+    @NotBlank(message = "{validation.required}")
     private String confirmPassword;
 }

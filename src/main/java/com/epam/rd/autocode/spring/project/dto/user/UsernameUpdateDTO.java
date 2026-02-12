@@ -11,6 +11,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UsernameUpdateDTO {
-    @NotBlank(message = "Username is required")
+    @NotBlank(message = "{validation.required}")
     private String username;
 }

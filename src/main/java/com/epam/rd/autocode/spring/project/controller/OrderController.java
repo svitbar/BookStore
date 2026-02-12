@@ -157,7 +157,7 @@ public class OrderController {
     @PreAuthorize("hasRole('ADMIN')")
     public String showOrderAssignments(
             @AuthenticationPrincipal UserInfoDetails userDetails,
-            @PageableDefault(size = 5, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
+            @PageableDefault(size = 5) Pageable pageable,
             Model model
     ) {
         UserDTO user = userService.getUserByEmail(userDetails.getUsername());
@@ -166,9 +166,9 @@ public class OrderController {
 
         model.addAttribute("user", user);
         model.addAttribute("unassignedOrders", unassignedOrderPage.getContent());
-        model.addAttribute("employees", employees.getContent());
-        model.addAttribute("currentPage", employees.getNumber());
-        model.addAttribute("totalPages", employees.getTotalPages());
+        model.addAttribute("employees", employees);
+        model.addAttribute("currentPage", unassignedOrderPage.getNumber());
+        model.addAttribute("totalPages", unassignedOrderPage.getTotalPages());
         model.addAttribute("activeTab", "order-assignments");
 
         return "account";
