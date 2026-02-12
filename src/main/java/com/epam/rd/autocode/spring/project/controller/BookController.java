@@ -18,6 +18,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Locale;
 
 @Controller
@@ -153,39 +155,39 @@ public class BookController {
 //        return "books";
 //    }
 
-//    @GetMapping("/books/search")
-//    public String searchBooks(
-//            @RequestParam(required = false) String genre,
-//            @RequestParam(required = false) BigDecimal minPrice,
-//            @RequestParam(required = false) BigDecimal maxPrice,
-//            @RequestParam(required = false) LocalDate startDate,
-//            @RequestParam(required = false) LocalDate endDate,
-//            @RequestParam(required = false) AgeGroup ageGroup,
-//            @RequestParam(required = false) Language language,
-//            Model model,
-//            @PageableDefault(size = 5, sort = "name") Pageable pageable
-//    ) {
-//        Page<BookShortInfoDTO> books = bookService.getAllBooksSpecification(
-//                pageable,
-//                genre,
-//                minPrice,
-//                maxPrice,
-//                startDate,
-//                endDate,
-//                ageGroup,
-//                language
-//        );
-//
-//        model.addAttribute("books", books);
-//        model.addAttribute("languages", Language.values());
-//        model.addAttribute("ageGroups", AgeGroup.values());
-//
-//        model.addAttribute("selectedGenre", genre);
-//        model.addAttribute("selectedLanguage", language);
-//        model.addAttribute("selectedAgeGroup", ageGroup);
-//        model.addAttribute("minPrice", minPrice);
-//        model.addAttribute("maxPrice", maxPrice);
-//
-//        return "books";
-//    }
+    @GetMapping("/search")
+    public String searchBooks(
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(required = false) AgeGroup ageGroup,
+            @RequestParam(required = false) Language language,
+            Model model,
+            @PageableDefault(size = 5, sort = "name") Pageable pageable
+    ) {
+        Page<BookShortInfoDTO> books = bookService.getAllBooksSpecification(
+                pageable,
+                genre,
+                minPrice,
+                maxPrice,
+                startDate,
+                endDate,
+                ageGroup,
+                language
+        );
+
+        model.addAttribute("books", books);
+        model.addAttribute("languages", Language.values());
+        model.addAttribute("ageGroups", AgeGroup.values());
+
+        model.addAttribute("selectedGenre", genre);
+        model.addAttribute("selectedLanguage", language);
+        model.addAttribute("selectedAgeGroup", ageGroup);
+        model.addAttribute("minPrice", minPrice);
+        model.addAttribute("maxPrice", maxPrice);
+
+        return "books";
+    }
 }

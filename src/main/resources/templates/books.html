@@ -21,45 +21,45 @@
 <!--                       th:value="${name}">-->
 <!--            </div>-->
 
-<!--            <div class="col-md-2">-->
-<!--                <input type="number" name="min"-->
-<!--                       placeholder="Min price"-->
-<!--                       class="form-control"-->
-<!--                       th:value="${minPrice}">-->
-<!--            </div>-->
+            <div class="col-md-2">
+                <input type="number" name="min"
+                       placeholder="Min price"
+                       class="form-control"
+                       th:value="${minPrice}">
+            </div>
 
-<!--            <div class="col-md-2">-->
-<!--                <input type="number" name="max"-->
-<!--                       placeholder="Max price"-->
-<!--                       class="form-control"-->
-<!--                       th:value="${maxPrice}">-->
-<!--            </div>-->
+            <div class="col-md-2">
+                <input type="number" name="max"
+                       placeholder="Max price"
+                       class="form-control"
+                       th:value="${maxPrice}">
+            </div>
 
-<!--            <div class="col-md-2">-->
-<!--                <select name="ageGroup" class="form-select">-->
-<!--                    <option value="">Age group</option>-->
-<!--                    <option th:each="ag : ${ageGroups}"-->
-<!--                            th:value="${ag}"-->
-<!--                            th:text="${ag}"-->
-<!--                            th:selected="${ag == selectedAgeGroup}">-->
-<!--                    </option>-->
-<!--                </select>-->
-<!--            </div>-->
+            <div class="col-md-2">
+                <select name="ageGroup" class="form-select">
+                    <option value="">Age group</option>
+                    <option th:each="ag : ${ageGroups}"
+                            th:value="${ag}"
+                            th:text="${ag}"
+                            th:selected="${ag == selectedAgeGroup}">
+                    </option>
+                </select>
+            </div>
 
-<!--            <div class="col-md-2">-->
-<!--                <select name="language" class="form-select">-->
-<!--                    <option value="">Language</option>-->
-<!--                    <option th:each="lang : ${languages}"-->
-<!--                            th:value="${lang}"-->
-<!--                            th:text="${lang}"-->
-<!--                            th:selected="${lang == selectedLanguage}">-->
-<!--                    </option>-->
-<!--                </select>-->
-<!--            </div>-->
+            <div class="col-md-2">
+                <select name="language" class="form-select">
+                    <option value="">Language</option>
+                    <option th:each="lang : ${languages}"
+                            th:value="${lang}"
+                            th:text="${lang}"
+                            th:selected="${lang == selectedLanguage}">
+                    </option>
+                </select>
+            </div>
 
-<!--            <div class="col-md-1">-->
-<!--                <button class="btn btn-primary w-100">Search</button>-->
-<!--            </div>-->
+            <div class="col-md-1">
+                <button class="btn btn-primary w-100">Search</button>
+            </div>
         </form>
 
         <div class="mb-3"
