@@ -47,17 +47,17 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderDTO createOrder(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User with id " + userId + "doesn't exist"));
+                .orElseThrow(() -> new NotFoundException("User with id " + userId + " doesn't exist"));
 
         Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new NotFoundException("Cart for user with id " + user.getId() + "doesn't exist"));
+                .orElseThrow(() -> new NotFoundException("Cart for user with id " + user.getId() + " doesn't exist"));
 
         if (cart.getItems().isEmpty()) {
             throw new CartEmptyException("Cannot Create an order with an empty cart");
         }
 
         ClientProfile clientProfile = clientProfileRepository.findById(user.getId())
-                .orElseThrow(() -> new NotFoundException("Client profile for user with id " + user.getId() + "doesn't exist"));
+                .orElseThrow(() -> new NotFoundException("Client profile for user with id " + user.getId() + " doesn't exist"));
 
         if (clientProfile.getBalance().compareTo(cart.getTotalPrice()) < 0) {
             throw new NotEnoughMoneyException("Not enough money on balance to create an order");
@@ -160,7 +160,7 @@ public class OrderServiceImpl implements OrderService {
         User employee = userRepository.findById(employeeId)
                 .orElseThrow(() -> new NotFoundException("Employee not found"));
 
-        if (employee.getRole() != Role.ROLE_EMPLOYEE && employee.getRole() != Role.ROLE_ADMIN) {
+        if (employee.getRole() != Role.ROLE_EMPLOYEE) {
             throw new IllegalArgumentException("User is not an employee");
         }
 

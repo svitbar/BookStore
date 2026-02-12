@@ -13,15 +13,12 @@ import com.epam.rd.autocode.spring.project.service.CartService;
 import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import com.epam.rd.autocode.spring.project.service.OrderService;
 import com.epam.rd.autocode.spring.project.service.UserService;
-import com.epam.rd.autocode.spring.project.utils.CookieUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -81,7 +78,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDTO updateUsername(Long id, String username) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User with id " + id + "doesn't exist"));
+                .orElseThrow(() -> new NotFoundException("User with id " + id + " doesn't exist"));
 
         if (!user.getUsername().equals(username) && userRepository.existsByUsername(username)) {
             throw new AlreadyExistException("User with username " + username + " already exists.");
@@ -97,7 +94,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void updatePassword(Long id, UpdatePasswordDTO updatePasswordDTO) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User with id " + id + "doesn't exist"));
+                .orElseThrow(() -> new NotFoundException("User with id " + id + " doesn't exist"));
 
         String encodedPassword = passwordEncoder.encode(updatePasswordDTO.getNewPassword());
         user.setPassword(encodedPassword);
@@ -108,7 +105,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void deleteUser(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User with id " + id + "doesn't exist"));
+                .orElseThrow(() -> new NotFoundException("User with id " + id + " doesn't exist"));
 
         if (user.getRole() == Role.ROLE_CLIENT) {
             clientProfileService.deleteProfile(id);
