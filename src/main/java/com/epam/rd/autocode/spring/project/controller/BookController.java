@@ -8,6 +8,8 @@ import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import jakarta.validation.Valid;
+import org.springframework.cglib.core.Local;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -16,14 +18,18 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Locale;
+
 @Controller
 @RequestMapping("/books")
 public class BookController {
 
     private final BookService bookService;
+    private final MessageSource messageSource;
 
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, MessageSource messageSource) {
         this.bookService = bookService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping
@@ -68,7 +74,8 @@ public class BookController {
     public String addBook(
             @Valid @ModelAttribute("book") BookCreateDTO book,
             BindingResult result,
-            Model model
+            Model model,
+            Locale locale
     ) {
         if (result.hasErrors()) {
             model.addAttribute("languages", Language.values());
@@ -80,7 +87,8 @@ public class BookController {
             Long bookId = bookService.addBook(book).getId();
             return "redirect:/books/" + bookId;
         } catch (AlreadyExistException ex) {
-            result.rejectValue("name","already.exists", ex.getMessage());
+            String msg = messageSource.getMessage("msg.error.book.already.exists", null, locale);
+            result.rejectValue("name","already.exists", msg);
             model.addAttribute("languages", Language.values());
             model.addAttribute("ageGroups", AgeGroup.values());
             return "book-create-form";
@@ -101,7 +109,8 @@ public class BookController {
             @PathVariable Long id,
             @Valid @ModelAttribute("book") BookDTO book,
             BindingResult result,
-            Model model
+            Model model,
+            Locale locale
     ) {
         book.setId(id);
 
@@ -115,7 +124,8 @@ public class BookController {
             bookService.updateBookById(id, book);
             return "redirect:/books/" + id;
         } catch (AlreadyExistException ex) {
-            result.rejectValue("name","already.exists", ex.getMessage());
+            String msg = messageSource.getMessage("msg.error.book.already.exists", null, locale);
+            result.rejectValue("name","already.exists", msg);
             model.addAttribute("languages", Language.values());
             model.addAttribute("ageGroups", AgeGroup.values());
             return "book-edit-form";

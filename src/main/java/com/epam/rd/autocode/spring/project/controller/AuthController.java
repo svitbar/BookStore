@@ -8,6 +8,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.context.MessageSource;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,13 +17,17 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Locale;
+
 @Controller
 @RequestMapping("/auth")
 public class AuthController {
     private final AuthService authService;
+    private final MessageSource messageSource;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, MessageSource messageSource) {
         this.authService = authService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping("/login")
@@ -36,7 +41,8 @@ public class AuthController {
             @Valid @ModelAttribute("user") AuthRequestDTO requestDTO,
             BindingResult result,
             HttpServletResponse response,
-            Model model
+            Model model,
+            Locale locale
     ) {
         if (result.hasErrors()) {
             return "login";
@@ -53,10 +59,12 @@ public class AuthController {
 
             return "redirect:/account";
         } catch (BadCredentialsException e) {
-            model.addAttribute("errorMessage", "Invalid email or password");
+            String msg = messageSource.getMessage("msg.error.login", null, locale);
+            model.addAttribute("errorMessage", msg);
             return "login";
         } catch (LockedException e) {
-            model.addAttribute("errorMessage", "Account is blocked. Please contact support.");
+            String msg = messageSource.getMessage("msg.error.blocked", null, locale);
+            model.addAttribute("errorMessage", msg);
             return "login";
         }
     }

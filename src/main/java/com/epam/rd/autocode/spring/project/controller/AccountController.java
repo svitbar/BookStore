@@ -7,6 +7,7 @@ import com.epam.rd.autocode.spring.project.service.UserService;
 import com.epam.rd.autocode.spring.project.utils.CookieUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.context.MessageSource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,16 +20,20 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Locale;
+
 @Controller
 @RequestMapping("/account")
 public class AccountController {
 
     private final UserService userService;
     private final ClientProfileService clientProfileService;
+    private final MessageSource messageSource;
 
-    public AccountController(UserService userService, ClientProfileService clientProfileService) {
+    public AccountController(UserService userService, ClientProfileService clientProfileService, MessageSource messageSource) {
         this.userService = userService;
         this.clientProfileService = clientProfileService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping
@@ -67,7 +72,8 @@ public class AccountController {
             @Valid @ModelAttribute BalanceDTO balanceDTO,
             BindingResult result,
             Model model,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Locale locale
     ) {
         if (result.hasErrors()) {
             ClientDTO clientDTO = clientProfileService.getClientByEmail(userDetails.getUsername());
@@ -84,7 +90,13 @@ public class AccountController {
             UserDTO user = userService.getUserByEmail(userDetails.getUsername());
             clientProfileService.addBalance(user.getId(), balanceDTO.getAmount());
 
-            redirectAttributes.addFlashAttribute("successMessage", "Successfully added " + balanceDTO.getAmount() + " to your balance!");
+            String successMsg = messageSource.getMessage(
+                    "msg.success.balance.added",
+                    new Object[]{balanceDTO.getAmount()},
+                    locale
+            );
+
+            redirectAttributes.addFlashAttribute("successMessage", successMsg);
             return "redirect:/account/balance";
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to add balance. Please try again.");
@@ -98,7 +110,8 @@ public class AccountController {
             @Valid @ModelAttribute UsernameUpdateDTO usernameUpdateDTO,
             BindingResult result,
             Model model,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Locale locale
     ) {
         UserDTO user = userService.getUserByEmail(userDetails.getUsername());
 
@@ -112,11 +125,12 @@ public class AccountController {
 
         try {
             userService.updateUsername(user.getId(), usernameUpdateDTO.getUsername());
-
-            redirectAttributes.addFlashAttribute("successMessage", "Username was successfully updated.");
+            String msg = messageSource.getMessage("msg.username.success", null, locale);
+            redirectAttributes.addFlashAttribute("successMessage", msg);
             return "redirect:/account";
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Failed to update username. Please try again.");
+            String msg = messageSource.getMessage("msg.generic.error", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", msg);
             return "redirect:/account";
         }
     }
@@ -127,7 +141,8 @@ public class AccountController {
             @Valid @ModelAttribute("updatePasswordDTO") UpdatePasswordDTO updatePasswordDTO,
             BindingResult result,
             Model model,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Locale locale
     ) {
         UserDTO user = userService.getUserByEmail(userDetails.getUsername());
 
@@ -140,11 +155,12 @@ public class AccountController {
 
         try {
             userService.updatePassword(user.getId(), updatePasswordDTO);
-
-            redirectAttributes.addFlashAttribute("successMessage", "Password was successfully updated.");
+            String msg = messageSource.getMessage("msg.success.password.changed", null, locale);
+            redirectAttributes.addFlashAttribute("successMessage", msg);
             return "redirect:/account";
         } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Failed to update password. Please try again.");
+            String msg = messageSource.getMessage("msg.generic.error", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", msg);
             return "redirect:/account";
         }
     }

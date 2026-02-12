@@ -7,6 +7,7 @@ import com.epam.rd.autocode.spring.project.service.ClientProfileService;
 import com.epam.rd.autocode.spring.project.service.OrderService;
 import com.epam.rd.autocode.spring.project.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -16,7 +17,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Locale;
 
 @Controller
 public class UserController {
@@ -24,11 +26,13 @@ public class UserController {
     private final UserService userService;
     private final ClientProfileService clientProfileService;
     public final OrderService orderService;
+    public final MessageSource messageSource;
 
-    public UserController(UserService userService, ClientProfileService clientProfileService, OrderService orderService) {
+    public UserController(UserService userService, ClientProfileService clientProfileService, OrderService orderService, MessageSource messageSource) {
         this.userService = userService;
         this.clientProfileService = clientProfileService;
         this.orderService = orderService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping("/signup")
@@ -41,7 +45,8 @@ public class UserController {
     public String signUpUser(
             @Valid @ModelAttribute("user") UserRegisterDTO user,
             BindingResult result,
-            Model model
+            Model model,
+            Locale locale
     ) {
         if (result.hasErrors()) {
             return "sign-up";
@@ -55,7 +60,8 @@ public class UserController {
 
             return "redirect:/auth/login";
         } catch (AlreadyExistException ex) {
-            result.rejectValue("email","error.user", ex.getMessage());
+            String msg = messageSource.getMessage("msg.error.already.exists", null, locale);
+            result.rejectValue("email","error.user", msg);
             return "sign-up";
         }
     }
@@ -120,7 +126,7 @@ public class UserController {
             @Valid @ModelAttribute("employee") EmployeeRegisterDTO employeeDTO,
             BindingResult result,
             Model model,
-            RedirectAttributes redirectAttributes
+            Locale locale
     ) {
         if (result.hasErrors()) {
             UserDTO user = userService.getUserByEmail(userDetails.getUsername());
@@ -147,7 +153,8 @@ public class UserController {
             model.addAttribute("employees", employees);
             model.addAttribute("activeTab", "manage-staff");
             model.addAttribute("showEmployeeForm", true);
-            model.addAttribute("errorMessage", e.getMessage());
+            String msg = messageSource.getMessage("msg.error.already.exists", null, locale);
+            model.addAttribute("errorMessage", msg);
             return "account";
         }
     }

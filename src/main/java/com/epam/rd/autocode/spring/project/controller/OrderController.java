@@ -8,6 +8,7 @@ import com.epam.rd.autocode.spring.project.model.UserInfoDetails;
 import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import com.epam.rd.autocode.spring.project.service.OrderService;
 import com.epam.rd.autocode.spring.project.service.UserService;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -19,28 +20,34 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Locale;
+
 @Controller
 @RequestMapping("/orders")
 public class OrderController {
     private final UserService userService;
     private final OrderService orderService;
+    public final MessageSource  messageSource;
 
-    public OrderController(UserService userService, OrderService orderService) {
+    public OrderController(UserService userService, OrderService orderService, MessageSource messageSource) {
         this.userService = userService;
         this.orderService = orderService;
+        this.messageSource = messageSource;
     }
 
     @PostMapping("/new")
     @PreAuthorize("hasRole('CLIENT')")
     public String createOrder(
             @AuthenticationPrincipal UserInfoDetails userDetails,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Locale locale
     ) {
         try {
             UserDTO user = userService.getUserByEmail(userDetails.getUsername());
             orderService.createOrder(user.getId());
         } catch (NotEnoughMoneyException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            String msg = messageSource.getMessage("msg.error.book.already.exists", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", msg);
         }
 
         return "redirect:/cart";
@@ -127,7 +134,8 @@ public class OrderController {
             @PathVariable Long orderId,
             @RequestParam OrderStatus newStatus,
             @AuthenticationPrincipal UserInfoDetails userDetails,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Locale locale
     ) {
         try {
             UserDTO employee = userService.getUserByEmail(userDetails.getUsername());
@@ -136,7 +144,8 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("successMessage",
                     "Order #" + orderId + " status updated to " + newStatus);
         } catch (IllegalStateException | IllegalArgumentException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            String msg = messageSource.getMessage("msg.error.order.final", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", msg);
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", "Failed to update order status. Please try again.");
         }
